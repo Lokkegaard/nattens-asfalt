@@ -34,6 +34,11 @@ De fleste landevejsløb køres i mørke, resten ved solopgang. Kortet på træff
 - Alle dele kan ses på bilen, også på rivalernes: udstødning, hjelm, vinge, skørter, fælge og striber. Peg på en del i værkstedet for at prøve den, før du køber
 - Værkstedet regner ud, hvor langt dine penge rækker ad begge veje
 
+## Den bløde start
+- Et nyt spil begynder med en prøvetur hos Lange Lis. Du lærer landevejen og duellen trin for trin, og tiden venter på dig. Den kan springes over og tages igen under Valg
+- I garagen står de første fire skridt. Når de er taget, giver Lis dig 1.500 kr. Hjælpen kan skjules
+- De første tre løb er modstanderne i opvarmningen lettere, og Lis dækker din indsats, hvis du taber
+
 ## Rivaler med hukommelse
 - Alle, du kører mod, husker jeres løb: stilling, margin, bil og måden, det skete på. Det kan ses og høres på træffet
 - Skubber du til en rival mere end to gange i et løb, eller tager du deres bil, kan de bære nag. Så venter de på dig og spærrer vejen på landevejen
@@ -55,6 +60,7 @@ De fleste landevejsløb køres i mørke, resten ved solopgang. Kortet på træff
 - 16 klassikere kan findes
 
 ## Ret i spillet
+- `js/start.js`: prøveturen, de første skridt og Lis' råd. `OEVE` er trinnene på landevejen, `SKRIDT` er skridtene i garagen
 - `js/styring.js`: controller, telefonknapper, pause, vibration og valg
 - `js/daglig.js`: dagens løb og spøgelsesbilen. `MEDALJE` styrer tider og præmier, `dagens` vælger bil og vejr, og `dagRef` finder den bedst mulige tid
 - `js/minde.js`: rivalernes hukommelse. `MINDE` er replikkerne og sindet, `REV` og `OPG` styrer revancher og tuning

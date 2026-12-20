@@ -64,7 +64,9 @@ function makeOffer(kind,d){const D=DISTRICTS[d],lv=q=>lift(D.lo+(D.hi-D.lo)*q),o
 // biler, politiet bruger i jagten
 const POLITI=['v240','golf','e36','sti','tm3','ioniq','taycan'];
 const KIND={jagt:['Politijagt','Nogen har ringet. Kør fra dem, og nå over banen før toget.'],let:['Opvarmning','En rolig start på natten.'],klasse:['Klasseløb','Alle biler under grænsen må være med.'],veteran:['Veteranløb','Kun biler fra 1996 eller før.'],regn:['Regnløb','Vejen er våd hele vejen.'],politi:['Politiet er ude','De ved, at I kommer. Derfor er præmien stor.'],stor:['Storløb','Hurtig modstander, god præmie.']};
-function rollOffers(){const t=topD(),d=()=>t>0&&Math.random()<.2?t-1:t;G0.offers=[makeOffer('let',d()),makeOffer(pick(['klasse','klasse','veteran']),d()),makeOffer(pick(['stor','stor','regn','politi','jagt']),t)];if(new Set(G0.offers.map(o=>o.mode)).size<2)G0.offers[0].mode=G0.offers[0].mode==='drag'?'road':'drag';
+function rollOffers(){const t=topD(),d=()=>t>0&&Math.random()<.2?t-1:t,b=blid();G0.offers=[makeOffer('let',d()),makeOffer(b?'let':pick(['klasse','klasse','veteran']),d()),makeOffer(b?'stor':pick(['stor','stor','regn','politi','jagt']),t)];
+  if(b)G0.offers.forEach((o,i)=>{if(i<2){o.skill=Math.min(o.skill,.42);o.fee=0;o.mode=i?'road':'drag';}}); // de første løb er nemme, og Lis dækker indsatsen
+  if(new Set(G0.offers.map(o=>o.mode)).size<2)G0.offers[0].mode=G0.offers[0].mode==='drag'?'road':'drag';
   if(G0.heat>=40&&!G0.offers.some(o=>o.kind==='jagt'))G0.offers.push(makeOffer('jagt',t));} // er du eftersøgt, kan du altid prøve at ryste dem af
 // må bilen være med? tom tekst betyder ja
 const barred=(o,c)=>!c?'Du mangler en bil':c.lade?'Bilen er ikke færdig':o.cap&&rating(c)>o.cap?`Din bil er over klasse ${o.cap}`:o.year&&MODELS[c.model].year>o.year?'Din bil er for ny':c.engine<20?'Motoren er færdig':G0.money<o.fee?'Du kan ikke dække indsatsen':'';
@@ -110,7 +112,7 @@ function settle(D,x,pink){
     if(!D.boss&&full){addRep(D.d,D.rep);L.push(`Respekt i ${DISTRICTS[D.d].name}: ${rep(D.d)} af 100.`);if(rep(D.d)>=100)L.push(`<strong>${bossOf(D.d).name} vil nu køre mod dig.</strong>`);}
   }else{
     if(pink){G0.cars.splice(G0.act,1);G0.act=0;L.push('Du afleverer nøglerne og går hjem.');}
-    else{const f=Math.min(G0.money,D.fee);G0.money-=f;L.push(`Det koster dig ${kr(f)}`);if(!D.boss&&full&&!x.foul)addRep(D.d,2);}
+    else{const f=Math.min(G0.money,D.fee);G0.money-=f;L.push(D.fee?`Det koster dig ${kr(f)}`:`${LIS} dækker din indsats.`);if(!D.boss&&full&&!x.foul)addRep(D.d,2);}
     if(x.busted){const f=Math.round(Math.min(G0.money,1500+D.prize*.25+G0.heat*40));G0.money-=f;G0.heat=0;L.push(`Bøden er ${kr(f)}`);}
   }
   if(!(pink&&!x.win)&&rutine(c)>r0)L.push(`Du kender bilen bedre: rutine ${rutine(c)}. Hurtigere skift, lidt bedre greb og ${rutine(c)*5} % rabat på dele til den.`);

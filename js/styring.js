@@ -25,7 +25,7 @@ const Styr={
     try{localStorage.setItem(VALGKEY,JSON.stringify(Valg));}catch{}if(race)this.felter();const v=dlg.querySelector('.valg');if(v){v.outerHTML=this.raekker();dlg.querySelector(`[data-v="${k}"]`)?.focus();}},
   guide(){const N=Pad.navne,L=enhed==='pad'?[['Landevej',`Styrekryds eller pind: skift bane. ${N[0]}: hop. ${N[1]}: brems. ${N[2]} eller ${N[5]}: nitro.`],['Duel',`${N[7]}: gas. ${N[0]}: kobling og gear. ${N[2]}: nitro.`],['Menuer',`${N[Pad.ja]}: vælg. ${N[Pad.nej]}: tilbage. ${N[4]} og ${N[5]}: skift side. Højre pind: drej bilen og rul.`]]:enhed==='touch'?[['Landevej',Valg.koer==='swipe'?'Swipe til siden: skift bane. Op: hop. Ned: brems. Dobbelttryk: nitro.':'Brug knapperne. Swipe virker også.'],['Duel','Hold gas, og tryk på gear. Du kan også holde på venstre side af skærmen og trykke på højre.']]:[['Landevej','← →: skift bane. ↑ eller mellemrum: hop. ↓: brems. N: nitro.'],['Duel','→: gas. Mellemrum: kobling og gear. N: nitro.'],['Pause','Esc eller P.']];
     return L.map(([a,b])=>`<p class="dim"><strong>${a}.</strong> ${b}</p>`).join('');},
-  valg(){if(dlg.open)return;ask('Valg',this.raekker()+this.guide(),[['Luk',null,'go']]);},
+  valg(){if(dlg.open)return;ask('Valg',this.raekker()+this.guide(),[['Luk',null,'go'],...(G0&&!race?[['Kør prøveturen',()=>{const s=screen;proevetur(()=>show(s));}]]:[])]);},
 
   pause(){if(!race||race.ended||race.finished||dlg.open)return;pauset=true;klar=0;for(const k in held)held[k]=false;Snd.ctx?.suspend();
     const b=[['Fortsæt',()=>this.videre(),'go']];if(race.igen)b.push(['Start forfra',()=>{const f=race.igen;this.slip();f();}]);b.push([race.igen?'Stop':'Giv op',()=>this.opgiv()]);
