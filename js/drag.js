@@ -2,7 +2,7 @@
 class DragRace{
   constructor(o){ this.o=o; this.st=stats(o.me,o.wet); this.s=newSim(this.st); this.rst=stats(o.rival.car,o.wet); this.r=newSim(this.rst);
     this.t=0; this.phase='ready'; this.rev=.15; this.green=3.2+rnd(0,1.1); this.time=0; this.parts=[]; this.msg='Hold gassen. Slip koblingen på grønt.'; this.msgT=9;
-    this.react=.16+(1-o.rival.skill)*rnd(.2,.5); this.rUp=.97-(1-o.rival.skill)*rnd(.15,.4); this.rot=[0,0]; this.perfect=0; this.cam=0; this.done=0; Snd.engine(o.me); }
+    this.react=.16+(1-o.rival.skill)*rnd(.2,.5); this.rUp=.97-(1-o.rival.skill)*rnd(.15,.4); this.rot=[0,0]; this.perfect=0; this.cam=0; this.done=0; this.spor=[]; this.n=0; Snd.engine(o.me); }
   say(m,t=1.1){this.msg=m;this.msgT=t;}
   press(a){
     if(a==='shift'){
@@ -22,6 +22,7 @@ class DragRace{
       if(!this.finished){ this.time+=dt; if(s.blown&&!this.saidBlow){this.saidBlow=1;this.say('Motoren er brændt sammen',3);Snd.hit(.9,500,1);} }
       Snd.set(s.blown?0:clamp(revs(st,s),.12,1),inp.gas?1:0,s.spin>1);
       if(s.spin>1&&Math.random()<.7)this.smoke(s.x+.8,0); if(s.blown&&Math.random()<.6)this.smoke(s.x+3.6,0,'40,44,45'); }
+    if(this.t>=this.green&&!this.finished&&this.n++%OPT===0)this.spor.push(Math.round(s.x*10)); // optagelse til en udfordring
     if(this.t>this.green+this.react){ const fin=this.rtime!=null;
       if(!fin){ if(r.g<rst.n-1&&r.shift<=0&&revs(rst,r)>this.rUp)shiftUp(rst,r); if(r.v>18&&r.heat<.5)fireNos(r); }
       stepCar(rst,r,{throttle:fin?0:rst.ev?.8+.2*this.o.rival.skill:1,brake:fin},dt); if(r.spin>1&&Math.random()<.5)this.smoke(r.x+.8,1);

@@ -102,6 +102,10 @@ button{touch-action:manipulation}#hud,#touch{user-select:none;-webkit-user-selec
 .lis{border:1px solid #6a5426}.lis ol{list-style:none;margin:8px 0 10px;padding:0;display:flex;flex-direction:column;gap:5px}.lis li{color:var(--dim);padding-left:24px;position:relative}.lis li::before{content:"";position:absolute;left:2px;top:6px;width:10px;height:10px;border-radius:50%;border:2px solid var(--line)}.lis li.ok::before{background:var(--ok);border-color:var(--ok)}.lis li.nu{color:var(--bone);font-weight:600}.lis li.nu::before{border-color:var(--sod)}.lis .act{display:flex;gap:8px;flex-wrap:wrap}
 .raad{border-left:2px solid var(--sod);padding-left:10px}
 @media(max-height:520px) and (orientation:landscape){#laer{top:40px;padding:8px 12px;gap:4px;width:min(430px,62%)}#laer.duel{top:78px;left:6vw;transform:none;width:46%}#laer p{font-size:14px}#laer b{font-size:21px}#laer button{min-height:34px}}
+
+/* ---------- Udfordringer ---------- */
+.felt{display:flex;flex-direction:column;gap:5px;margin:12px 0;font-size:15px;color:var(--dim)}.felt input{font:inherit;font-size:17px;color:var(--bone);background:#0b1517;border:1px solid var(--line);border-radius:5px;padding:10px 12px;min-height:44px;width:100%;text-overflow:ellipsis}.felt input:focus-visible{outline:2px solid var(--sod);outline-offset:1px}
+.udf{margin-top:12px;max-width:940px}.udf .row{gap:14px}.udf .row>div{flex:1;min-width:0}.udf small{color:var(--dim)}
 </style></head>
 <body>
 <canvas id="cv" aria-hidden="true"></canvas>
@@ -1117,7 +1121,7 @@ const World={
     const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,sh=!calm&&(r.s.spin>1||r.s.nosT>0)?.03:0,dd=r.o.d||0,T=STRIP[dd],E=wet?{...DUSKW,...(T?{city:T.eve.city??.8,moon:T.eve.moon||DUSK.moon}:{})}:{...DUSK,...T?.eve};r.zm=(r.zm??6.0)+((6.0+v*.035-(r.s.nosT>0?.4:0))-(r.zm??6.0))*.05;
     const x=r.cam-2.45,hw=r.zm*1.6,D=(tall?5.2*H/W:Math.max(r.zm,hw*H/W))/Math.tan(.2),cam=this.side([x+(tall?.8:2.8+v*.06)+rnd(-sh,sh),1.2+rnd(-sh,sh),-.6],D,T?.el||.30,.4);cam.oy=tall?.05:.14;s.cam(cam.e,cam.t);
     const L=this.quayItems(items,x,s,dd,r.t),sp=[];
-    const put=(car,S,z,i,o)=>{const b=BODY[car.model],{M,mesh}=CAR.push(items,car,[S.x-.35-b.L/2,0,z],0,{rot:r.rot[i],head:3.2,...o});this.shadowBlob(s,M,mesh);this.carFx(car,M,mesh,s,{...o,beam:0});sp.push(this.spot(M,mesh));return M;};
+    const put=(car,S,z,i,o)=>{const b=BODY[car.model],{M,mesh}=CAR.push(items,car,[S.x-.35-b.L/2,0,z],0,{rot:r.rot[i],head:3.2,...o});if(i&&r.sg){const q=items[items.length-1];q.gh=.55;q.cast=false;return M;}this.shadowBlob(s,M,mesh);this.carFx(car,M,mesh,s,{...o,beam:0});sp.push(this.spot(M,mesh));return M;};
     const acc=(S,on)=>on&&S.shift<=0?.022:0;r.sq=r.sq||[0,0];r.sq[0]+=((r.finished?-.025:acc(r.s,r.phase==='race'&&!r.s.blown))-r.sq[0])*.12;r.sq[1]+=((r.rtime!=null?-.025:acc(r.r,r.r.v>0))-r.sq[1])*.12;
     const idle=r.phase==='ready'?Math.sin(r.t*70)*.0016*r.rev:0;
     put(r.o.rival.car,r.r,-2.5,1,{squat:r.sq[1],brake:r.rtime!=null,tail:r.rtime!=null?6:1.3,nos:r.r.nosT>0});put(r.o.me,r.s,2.5,0,{squat:r.sq[0]+idle,brake:r.finished,tail:r.finished?6:1.3,nos:r.s.nosT>0});
@@ -1751,7 +1755,7 @@ const revBoks=()=>{const D=G0.rev&&revDeal();return G0.nyt?`<div class="goal tip
 class DragRace{
   constructor(o){ this.o=o; this.st=stats(o.me,o.wet); this.s=newSim(this.st); this.rst=stats(o.rival.car,o.wet); this.r=newSim(this.rst);
     this.t=0; this.phase='ready'; this.rev=.15; this.green=3.2+rnd(0,1.1); this.time=0; this.parts=[]; this.msg='Hold gassen. Slip koblingen på grønt.'; this.msgT=9;
-    this.react=.16+(1-o.rival.skill)*rnd(.2,.5); this.rUp=.97-(1-o.rival.skill)*rnd(.15,.4); this.rot=[0,0]; this.perfect=0; this.cam=0; this.done=0; Snd.engine(o.me); }
+    this.react=.16+(1-o.rival.skill)*rnd(.2,.5); this.rUp=.97-(1-o.rival.skill)*rnd(.15,.4); this.rot=[0,0]; this.perfect=0; this.cam=0; this.done=0; this.spor=[]; this.n=0; Snd.engine(o.me); }
   say(m,t=1.1){this.msg=m;this.msgT=t;}
   press(a){
     if(a==='shift'){
@@ -1771,6 +1775,7 @@ class DragRace{
       if(!this.finished){ this.time+=dt; if(s.blown&&!this.saidBlow){this.saidBlow=1;this.say('Motoren er brændt sammen',3);Snd.hit(.9,500,1);} }
       Snd.set(s.blown?0:clamp(revs(st,s),.12,1),inp.gas?1:0,s.spin>1);
       if(s.spin>1&&Math.random()<.7)this.smoke(s.x+.8,0); if(s.blown&&Math.random()<.6)this.smoke(s.x+3.6,0,'40,44,45'); }
+    if(this.t>=this.green&&!this.finished&&this.n++%OPT===0)this.spor.push(Math.round(s.x*10)); // optagelse til en udfordring
     if(this.t>this.green+this.react){ const fin=this.rtime!=null;
       if(!fin){ if(r.g<rst.n-1&&r.shift<=0&&revs(rst,r)>this.rUp)shiftUp(rst,r); if(r.v>18&&r.heat<.5)fireNos(r); }
       stepCar(rst,r,{throttle:fin?0:rst.ev?.8+.2*this.o.rival.skill:1,brake:fin},dt); if(r.spin>1&&Math.random()<.5)this.smoke(r.x+.8,1);
@@ -1817,7 +1822,7 @@ class RoadRace{
   constructor(o){ this.o=o;const S=this.S=makeTrack(o.km||3,o.d||0);this.len=S.finish*SEG;this.st=stats(o.me,o.wet);this.s=newSim(this.st);this.rst=stats(o.rival.car,o.wet);this.r=newSim(this.rst);
     this.nm=BODY[o.me.model].L/2;this.nr=BODY[o.rival.car.model].L/2;this.s.x=-.4-this.nm;this.r.x=-.4-this.nr;for(const[c,l]of[[this.s,0],[this.r,-1]])Object.assign(c,{lane:l,from:l,lat:l*LANE,y:S[0].y,vy:0,air:false,pitch:0,lv:0});
     this.t=0;this.green=3;this.msg='Gør dig klar';this.msgT=3;this.body=0;this.hits=0;this.wear=4;this.shake=0;this.done=0;this.jumps=0;this.inv=0;this.slow=0;this.near=0;
-    this.layout();this.cop=o.heat>=40?{x:-1,state:0,v:0,lat:0,catch:0,t:0}:null; Snd.engine(o.me); }
+    this.spor=[];this.n=0;this.layout();this.cop=o.heat>=40?{x:-1,state:0,v:0,lat:0,catch:0,t:0}:null; Snd.engine(o.me); }
   // rækker af forhindringer med plads efter bilens fart. Der er altid en bane fri eller en lav bom
   layout(){ const S=this.S,ref=clamp(this.st.top*.72,30,62);this.ob=[];this.tr=[];
     const seen=x=>{const a=x-ref*1.5,ya=yAt(S,a)+2.9,yb=yAt(S,x)+.4;for(let q=.1;q<1;q+=.1)if(yAt(S,a+(x-a)*q)>ya+(yb-ya)*q)return false;return true;},tall=()=>pick(['container','halm','kasser','halm','kasser']);
@@ -1888,7 +1893,9 @@ class RoadRace{
     if(was&&s.lane!==s.from&&!q.lav){const b=s.from;s.from=s.lane;s.lane=b;s.v*=.86;this.body+=3;this.hits++;this.shake=.3;this.inv=.35;this.say('Skramme',.8);Snd.hit(.55,700,.25);return;}
     q.hit=1;q.fall=0;q.side=(Math.sign(q.lat-s.lat)||(q.lane||pick([-1,1])));q.kick=s.v;const f=q.v0<0||q.v<0;this.hurt(q,q.lav?'Gennem bommen':f?'Frontalt!':'Påkørsel!'); }
   // rival: samme regler, men de overser af og til en forhindring
-  drive(dt){ const{r,rst,s}=this,k=this.o.rival.skill,fin=r.x+this.nr>=this.len,a=this.ahead(r,r.lane,1.9);const gab=r.x-s.x,ko=KOER,pres=clamp((-gab-ko.pres[0])/ko.pres[1],0,1);let lim=rst.top*((.80+.2*k)+(.2-.2*k)*pres-ko.sikker[2]*clamp((gab-ko.sikker[0])/ko.sikker[1],0,1));
+  // optager bilen, så løbet kan sendes til en ven som spøgelse
+  optag(){ const s=this.s;if(!this.finished&&this.n%OPT===0)this.spor.push(Math.round(s.x*10),Math.round(s.lat*20),Math.round(Math.max(0,s.y-yAt(this.S,s.x))*20));this.n++; }
+  drive(dt){ this.optag();const{r,rst,s}=this,k=this.o.rival.skill,fin=r.x+this.nr>=this.len,a=this.ahead(r,r.lane,1.9);const gab=r.x-s.x,ko=KOER,pres=clamp((-gab-ko.pres[0])/ko.pres[1],0,1);let lim=rst.top*((.80+.2*k)+(.2-.2*k)*pres-ko.sikker[2]*clamp((gab-ko.sikker[0])/ko.sikker[1],0,1));
     if(this.o.rival.nag&&r.x-s.x>26&&r.x<this.len*.7&&s.v>15)lim=Math.min(lim,Math.max(15,s.v*.93)); // venter på dig for at kunne spærre
     // én gang pr. række afgøres det, om rivalen sover i timen
     const row=Math.round((r.x+a.d)/12);if(a.t<1.9&&row!==r.row){r.row=row;r.miss=this.t>(r.ro||0)&&Math.random()<(1.13-k)*ko.fejl*(1-.5*pres);}const miss=r.miss&&a.t<1.9;
@@ -1999,6 +2006,9 @@ const DAGKEY='nattens-asfalt-dag', OPT=12; // der gemmes en position for hvert 1
 // medaljer: [navn, tid i forhold til den bedst mulige kørsel, penge]. Ekko kører præcis på grænsen til sølv
 const MEDALJE=[['Bronze',1.15,1500],['Sølv',1.05,3000],['Guld',1.02,5000]];
 const froe=n=>{let s=(Math.imul(n+11,48271)^0x5bd1e995)>>>0;return()=>{s=s+0x6d2b79f5>>>0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};};
+// kører f med faste tilfældige tal, så den samme bane kan laves igen. stille: uden lyd
+const medFroe=(n,f)=>{const q=Math.random;Math.random=froe(n);try{return f();}finally{Math.random=q;}};
+function stille(f){const L={};for(const k of['hit','tone','set','stop','engine'])if(Snd[k]){L[k]=Snd[k];Snd[k]=()=>{};}try{return f();}finally{Object.assign(Snd,L);}}
 let dagNr=()=>{const d=new Date();return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);};
 const dagNavn=nr=>new Date(nr*864e5).toLocaleDateString('da-DK',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'});
 function dagens(nr=dagNr()){const K=Object.keys(MODELS),r=froe(nr),model=K[nr*7%K.length],c=Object.keys(COLORS);r();
@@ -2006,10 +2016,10 @@ function dagens(nr=dagNr()){const K=Object.keys(MODELS),r=froe(nr),model=K[nr*7%
 
 class DagRace extends RoadRace{
   constructor(o){ // banens forhindringer trækkes med datoen som startværdi
-    const q=Math.random;Math.random=froe(o.nr+(o.j||0)*7919);try{super(o);}finally{Math.random=q;}
+    medFroe(o.nr+(o.j||0)*7919,()=>super(o));
     this.S.fro=1+o.nr%9999;this.r.x=-1e6;this.spor=[];this.n=0;this.sg=o.spor||null;this.gh=null;if(this.sg)this.spoeg(); }
   // i stedet for en rival: optag bilen, og flyt spøgelset
-  drive(){ const s=this.s;if(!this.finished&&this.n%OPT===0)this.spor.push(Math.round(s.x*10),Math.round(s.lat*20),Math.round(Math.max(0,s.y-yAt(this.S,s.x))*20));this.n++;if(this.sg)this.spoeg(); }
+  drive(){ this.optag();if(this.sg)this.spoeg(); }
   spoeg(){ const A=this.sg.a,N=A.length/3,u=this.n/OPT/(this.sg.k||1),i=clamp(Math.floor(u),0,N-2),f=u-i,g=j=>A[i*3+j]+(A[i*3+3+j]-A[i*3+j])*(j?Math.min(1,f):f),x=g(0)/10,lat=g(1)/20;
     const o=this.gh||{lat,lv:0},v=(lat-o.lat)*120;this.gh={x,lat,h:g(2)/20,lv:o.lv+(v-o.lv)*.12,car:this.o.me,ude:clamp((f-1)/12,0,1)}; }
   hud(){ const h=super.hud(),g=this.gh;return {...h,ri:g?clamp((g.x+this.nm)/this.len,0,1):null,gap:g?g.x-this.s.x:null}; }
@@ -2017,14 +2027,14 @@ class DagRace extends RoadRace{
 }
 const dagO=(D,x={})=>{const me=newCar(D.car.model,D.car);return {nr:D.nr,me,rival:{name:D.name,car:me,skill:.62},wet:D.wet,night:D.night,heat:0,tired:0,km:D.km,d:D.d,onEnd(){},...x};};
 // kører banen uden lyd og billede for at finde den bedst mulige tid. Det bliver også Ekkos spor
-function dagRef(D){ const L={};for(const k of['hit','tone','set','stop','engine'])if(Snd[k]){L[k]=Snd[k];Snd[k]=()=>{};}let b=null;
+const dagRef=D=>stille(()=>{let b=null;
   // kan banen ikke køres uden at ramme noget, prøves en ny udgave af den (j). Alle får den samme
-  try{ud:for(let j=0;j<8;j++)for(const se of[1.3,1.0,1.6,.8,1.15]){const q=new DagRace(dagO(D,{j}));
+  ud:for(let j=0;j<8;j++)for(const se of[1.3,1.0,1.6,.8,1.15]){const q=new DagRace(dagO(D,{j}));
     for(let i=0;i<120*150&&!q.finished;i++){const s=q.s,a=q.ahead(s,s.lane,2.4);
       if(a.t<se&&!s.air&&Math.abs(s.lat-s.lane*LANE)<.5){if(a.low){if(a.d<s.v*.25)q.press('hop');}else{const d=q.plan(s);if(d)q.press(d<0?'left':'right');}}
       if(s.v>q.st.top*.55&&a.t>1.2)q.press('nos');q.update(1/120,{brake:a.t<.55&&!a.low&&!s.air&&s.lane===s.from});if(Math.abs(s.lat-s.lane*LANE)<.05)s.from=s.lane;}
-    if(q.mtime!=null&&(!b||q.hits<b.hits))b={t:q.mtime,a:q.spor,hits:q.hits,j};if(b&&!b.hits)break ud;}}
-  finally{Object.assign(Snd,L);}return b; }
+    if(q.mtime!=null&&(!b||q.hits<b.hits))b={t:q.mtime,a:q.spor,hits:q.hits,j};if(b&&!b.hits)break ud;}
+  return b; });
 
 const DAG={get(){let g=null;try{g=JSON.parse(localStorage.getItem(DAGKEY));}catch{}const nr=dagNr();g={stime:0,sidst:0,log:{},...g};
     if(g.nr!==nr){g={nr,stime:g.sidst>=nr-1?g.stime:0,sidst:g.sidst,log:Object.fromEntries(Object.entries(g.log).filter(([k])=>+k>nr-7)),n:0,bedst:null,spor:null,med:0,loen:0,ref:null};}return g;},
@@ -2040,7 +2050,7 @@ function dagBoks(){const D=dagens(),g=DAG.get(),m=MODELS[D.car.model],L=[];for(l
   <div class="uge">${L.join('')}</div><p class="dim">${g.stime>1?`${g.stime} dage i træk. Det giver ${10*Math.min(5,g.stime-1)} % mere i præmie.`:'Kør flere dage i træk, så stiger præmien.'}</p><div class="act"><button class="go" data-a="dag">${g.n?'Kør igen':'Kør'}</button></div></div></div></section>`;}
 const dagTip=()=>{if(DAG.get().n)return '';const D=dagens();return `<div class="goal"><small>Dagens løb</small><p>${MODELS[D.car.model].name} til låns i ${DISTRICTS[D.d].name}.</p><button data-a="dag">Se løbet</button></div>`;};
 function dagAsk(){const D=dagens(),g=DAG.get();if(!g.ref){g.ref=dagRef(D);DAG.set(g);}const R=g.ref,b=[];
-  if(g.spor)b.push(['Kør mod dig selv',()=>dagKoer(D,'mig'),'go']);b.push([g.spor?'Kør mod Ekko':'Kør',()=>dagKoer(D,'ekko'),g.spor?'':'go'],['Luk']);
+  if(g.spor)b.push(['Kør mod dig selv',()=>dagKoer(D,'mig'),'go']);b.push([g.spor?'Kør mod Ekko':'Kør',()=>dagKoer(D,'ekko'),g.spor?'':'go']);if(g.spor)b.push(['Udfordr en ven',()=>{const o=dagO(D,{j:R.j}),r=stille(()=>new DagRace(o));r.spor=g.spor;udfSend(udfFra(r,o.me,g.bedst),()=>show(screen));}]);b.push(['Luk']);
   ask('Dagens løb',`<p>${MODELS[D.car.model].name} i ${DISTRICTS[D.d].name}. ${D.wet?'Vejen er våd. ':''}Bilen er til låns, så skader koster ikke noget, og du kan prøve lige så mange gange, du vil.</p><p class="say">${g.spor?'Spøgelsesbilen er dit eget bedste løb. Du kan køre lige igennem den.':'Alt, du gør, har jeg set før. Følg mit spor, hvis du kan.'}</p>
   <div class="meds">${MEDALJE.map((m,i)=>`<div class="${g.med>i?'har':''}">${medTegn(i+1)}<b>${sec(medTid(R,i))}</b><small>${kr(dagLoen(i+1,g.sidst===D.nr?g.stime:g.stime+1))}</small></div>`).reverse().join('')}</div>${g.bedst!=null?`<p>Din bedste tid er ${sec(g.bedst)}.</p>`:''}<p class="dim">Præmien gælder den bedste medalje, du når i dag. ${D.night?'Landevejen er mørk. Gule lygter kan du hoppe over, røde skal du uden om.':''}</p>`,b);}
 function dagKoer(D,mod){const g=DAG.get();if(!g.ref)g.ref=dagRef(D);g.n++;DAG.set(g);
@@ -2085,8 +2095,8 @@ const Styr={
     return `<div class="valg">${G0?r('lyd','Lyd',G0.muted?'Fra':'Til'):''}${harTouch()?r('koer','Styring på landevejen',Valg.koer==='swipe'?'Swipe':'Knapper'):''}${navigator.vibrate&&harTouch()||Pad.gp()?.vibrationActuator?r('vib','Vibration',Valg.vib?'Til':'Fra'):''}</div>`;},
   skift(k){if(k==='lyd'){G0.muted=!G0.muted;Snd.mute(G0.muted);store.set();}else if(k==='koer')Valg.koer=Valg.koer==='swipe'?'knapper':'swipe';else{Valg.vib=!Valg.vib;this.ryst(.6,120);}
     try{localStorage.setItem(VALGKEY,JSON.stringify(Valg));}catch{}if(race)this.felter();const v=dlg.querySelector('.valg');if(v){v.outerHTML=this.raekker();dlg.querySelector(`[data-v="${k}"]`)?.focus();}},
-  guide(){const N=Pad.navne,L=enhed==='pad'?[['Landevej',`Styrekryds eller pind: skift bane. ${N[0]}: hop. ${N[1]}: brems. ${N[2]} eller ${N[5]}: nitro.`],['Duel',`${N[7]}: gas. ${N[0]}: kobling og gear. ${N[2]}: nitro.`],['Menuer',`${N[Pad.ja]}: vælg. ${N[Pad.nej]}: tilbage. ${N[4]} og ${N[5]}: skift side. Højre pind: drej bilen og rul.`]]:enhed==='touch'?[['Landevej',Valg.koer==='swipe'?'Swipe til siden: skift bane. Op: hop. Ned: brems. Dobbelttryk: nitro.':'Brug knapperne. Swipe virker også.'],['Duel','Hold gas, og tryk på gear. Du kan også holde på venstre side af skærmen og trykke på højre.']]:[['Landevej','← →: skift bane. ↑ eller mellemrum: hop. ↓: brems. N: nitro.'],['Duel','→: gas. Mellemrum: kobling og gear. N: nitro.'],['Pause','Esc eller P.']];
-    return L.map(([a,b])=>`<p class="dim"><strong>${a}.</strong> ${b}</p>`).join('');},
+  guide(kun){const N=Pad.navne,L=enhed==='pad'?[['Landevej',`Styrekryds eller pind: skift bane. ${N[0]}: hop. ${N[1]}: brems. ${N[2]} eller ${N[5]}: nitro.`],['Duel',`${N[7]}: gas. ${N[0]}: kobling og gear. ${N[2]}: nitro.`],['Menuer',`${N[Pad.ja]}: vælg. ${N[Pad.nej]}: tilbage. ${N[4]} og ${N[5]}: skift side. Højre pind: drej bilen og rul.`]]:enhed==='touch'?[['Landevej',Valg.koer==='swipe'?'Swipe til siden: skift bane. Op: hop. Ned: brems. Dobbelttryk: nitro.':'Brug knapperne. Swipe virker også.'],['Duel','Hold gas, og tryk på gear. Du kan også holde på venstre side af skærmen og trykke på højre.']]:[['Landevej','← →: skift bane. ↑ eller mellemrum: hop. ↓: brems. N: nitro.'],['Duel','→: gas. Mellemrum: kobling og gear. N: nitro.'],['Pause','Esc eller P.']];
+    return L.filter(q=>!kun||q[0]===kun).map(([a,b])=>`<p class="dim"><strong>${a}.</strong> ${b}</p>`).join('');},
   valg(){if(dlg.open)return;ask('Valg',this.raekker()+this.guide(),[['Luk',null,'go'],...(G0&&!race?[['Kør prøveturen',()=>{const s=screen;proevetur(()=>show(s));}]]:[])]);},
 
   pause(){if(!race||race.ended||race.finished||dlg.open)return;pauset=true;klar=0;for(const k in held)held[k]=false;Snd.ctx?.suspend();
@@ -2224,6 +2234,94 @@ function lisValg(){if(!G0.ny||G0.cars.length)return -1;let b=-1,br=0;G0.market.f
 // et råd efter et tabt løb, mens hjælpen er slået til
 function lisRaad(D,x){if(!G0.ny||x.win||x.opgav)return'';return x.foul?'Vent på den grønne lampe. Det er gratis at vente.':x.blown?'Motoren bliver for varm, når viseren står i det røde. Skift før.':(x.hits||0)>1?'Kig længere frem, og skift bane i god tid. Et sammenstød koster mere end en omvej.':x.react>.6?'Du sov lidt ved starten. Hav fingeren klar, når lamperne tæller.':D.mode==='drag'&&(x.perfect||0)<2?'Skift, når viseren er i det gule felt. Det er der, tiden ligger.':'Du kørte fint, men den anden bil var hurtigere. Kig forbi værkstedet.';}
 </script><script>
+// Udfordr en ven: hele løbet (bane, bil, vejr og spøgelse) ligger i selve linket efter #u=. Der er ingen server
+const UDFKEY='nattens-asfalt-udf', UDFHJEM='https://lokkegaard.github.io/nattens-asfalt/', UDFV=1; // UDFV: skift tallet, hvis formatet ændres
+const UDELE=['motor','turbo','daek','vaegt','gear','nitro'], XPTRIN=[0,3,9,18,30];
+
+/* ---------- Pakning: en lille aritmetisk koder, der lærer undervejs. Et løb på et minut fylder få hundrede tegn ---------- */
+class Koder{
+  constructor(ind){this.ind=ind;this.ud=[];this.p={};this.a=0;this.b=0xffffffff;this.i=0;this.x=0;if(ind)for(let i=0;i<4;i++)this.x=(this.x<<8|this.byte())>>>0;}
+  byte(){if(this.i>this.ind.length+8)throw Error('for kort');return this.ind[this.i++]??0;}
+  bit(c,y){const p=this.p[c]??2048,m=this.a+Math.floor((this.b-this.a)/4096)*p;if(this.ind)y=this.x<=m?1:0;if(y)this.b=m;else this.a=m+1;this.p[c]=clamp(p+((y?4096-p:-p)>>4),48,4048);
+    while(((this.a^this.b)&0xff000000)===0){if(!this.ind)this.ud.push(this.b>>>24);this.a=this.a<<8>>>0;this.b=(this.b<<8|255)>>>0;if(this.ind)this.x=(this.x<<8|this.byte())>>>0;}return y;}
+  // helt tal fra 0 og op. c er navnet på det, der pakkes, så hver slags tal får sin egen statistik
+  n(v,c){let k=0,w=1;if(this.ind){while(this.bit(c+'u'+k,0))if(++k>26)throw Error('for stort');}else{w=v+1;k=31-Math.clz32(w);for(let i=0;i<k;i++)this.bit(c+'u'+i,1);this.bit(c+'u'+k,0);}
+    let r=1;for(let i=k-1;i>=0;i--)r=r*2+this.bit(c+k+'.'+i,w>>>i&1);return r-1;}
+  z(v,c){const q=this.n(v>=0?v*2:-v*2-1,c);return q&1?-(q+1)/2:q/2;}
+  s(v,c){const n=this.n(v?.length||0,c+'n');if(n>24)throw Error('for lang');let r='';for(let i=0;i<n;i++)r+=String.fromCharCode(this.n(this.ind?0:v.charCodeAt(i),c));return r;}
+  slut(){for(let i=0;i<4;i++)this.ud.push(this.a>>>24-i*8&255);return this.ud;}
+}
+// samme funktion pakker og åbner, så de to aldrig kan komme ud af takt
+function udfKode(K,u){const U={},n=k=>U[k]=K.n(u?.[k],k),s=k=>U[k]=K.s(u?.[k],k);
+  n('drag');s('navn');s('model');s('color');U.up={};for(const k of UDELE)U.up[k]=K.n(u?.up[k],'up');U.gearing=K.z(u?.gearing,'gg');for(const k of['engine','tires','bodyc','rut','d','wet','tired','ms'])n(k);
+  if(!U.drag)for(const k of['nr','km','night','skill','tjek','antal'])n(k);
+  const ch=U.drag?1:3,N=n('N');if(N<2||N>3000)throw Error('spor');const A=U.a=[];let v=0,l=[0,0,0],f=[0,0,0];
+  for(let i=0;i<N;i++)for(let j=0;j<ch;j++){const d=K.z(u?u.a[i*ch+j]-l[j]-(j?0:v):0,j?'s'+j+(f[j]?1:0):'x')+(j?0:v);l[j]+=d;f[j]=d;if(!j)v=d;A.push(l[j]);}
+  return U;}
+const tjeksum=B=>{let h=2166136261;for(const b of B)h=Math.imul(h^b,16777619);return(h^h>>>16)&65535;};
+function udfPak(u){const K=new Koder();udfKode(K,u);const B=K.slut(),t=tjeksum(B);return btoa(String.fromCharCode(UDFV,t>>8,t&255,...B)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+// svarer med udfordringen eller en tekst, der forklarer, hvad der er galt
+function udfAabn(k){let B;const galt='Linket er blevet beskadiget undervejs. Bed om at få det sendt igen.';try{B=[...atob(k.replace(/-/g,'+').replace(/_/g,'/'))].map(c=>c.charCodeAt(0));}catch{return galt;}
+  if(B[0]!==UDFV)return B[0]>UDFV&&B[0]<20?'Linket kommer fra en nyere version af spillet. Genindlæs siden, og prøv igen.':galt;
+  const D=B.slice(3);if(tjeksum(D)!==(B[1]<<8|B[2]))return galt;let U;try{U=udfKode(new Koder(D));}catch{return galt;}
+  if(!Object.hasOwn(MODELS,U.model)||!Object.hasOwn(COLORS,U.color)||UDELE.some(q=>U.up[q]>4)||Math.abs(U.gearing)>10||U.rut>4||U.d>5||U.tired>3||U.ms<3000||U.ms>3e5||['engine','tires','bodyc'].some(q=>U[q]>100)||!U.drag&&(U.km<50||U.km>600||U.skill>1000))return galt;
+  U.navn=navnRen(U.navn)||'En ven';if(!U.drag){const[t,n]=udfTjek(U);if(Math.abs(t-U.tjek)>3||n!==U.antal)return 'Banen er lavet i en anden version af spillet, så den kan ikke køres mere. Bed om en ny udfordring.';}
+  return U;}
+const navnRen=s=>String(s||'').replace(/[^\p{L}\p{N} .'-]/gu,'').replace(/\s+/g,' ').trim().slice(0,14);
+
+/* ---------- Løbene ---------- */
+const udfBil=U=>Object.assign(newCar(U.model,{color:U.color,up:U.up,engine:U.engine,tires:U.tires,bodyc:U.bodyc}),{gearing:U.gearing/10,xp:XPTRIN[U.rut]});
+const udfO=(U,x={})=>{const me=udfBil(U);return{nr:U.nr,me,rival:{name:U.navn,car:me,skill:(U.skill??620)/1000},wet:!!U.wet,night:!!U.night,heat:0,tired:U.tired,km:U.km/100,d:U.d,spor:{a:U.a,ms:U.ms},onEnd(){},...x};};
+const baneTjek=r=>[Math.round(r.S.finish+r.ob.reduce((a,q)=>a+q.x,0)/50+r.tr.reduce((a,q)=>a+q.at,0)/50),r.ob.length*40+r.tr.length];
+const udfTjek=U=>stille(()=>baneTjek(new DagRace(udfO(U,{spor:null}))));
+// duel mod et spor. Spøgelset kører fra grønt lys, uanset hvornår du selv kommer af sted
+class UdfDuel extends DragRace{
+  constructor(o){super(o);this.react=1e9;this.sg=o.spor;}
+  update(dt,inp){super.update(dt,inp);const A=this.sg.a,u=(this.t-this.green)*120/OPT;if(u<=0)return;const i=clamp(Math.floor(u),0,A.length-2),r=this.r,x=(A[i]+(A[i+1]-A[i])*(u-i))/10;
+    if(this.rtime==null){r.v=(A[i+1]-A[i])/10*120/OPT;r.x=x;if(u*OPT/120>=this.sg.ms/1000)this.rtime=this.sg.ms/1000;}else{r.v=Math.max(0,r.v-7*dt);r.x+=r.v*dt;}}
+  end(){if(this.ended)return;this.ended=true;Snd.stop();this.o.onEnd({time:this.foul?null:this.mtime??null,foul:this.foul,blown:this.s.blown,perfect:this.perfect,react:this.reaction,spor:this.spor});}
+}
+
+/* ---------- Send ---------- */
+const UDF={get(){let g=null;try{g=JSON.parse(localStorage.getItem(UDFKEY));}catch{}return{navn:'',L:[],...g};},set(g){try{localStorage.setItem(UDFKEY,JSON.stringify(g));}catch{}}};
+// laver en udfordring af et løb, der lige er kørt. o er løbets opsætning, bil er bilen, som den var ved start
+function udfFra(r,bil,ms){const o=r.o,drag=r instanceof DragRace,U={drag:drag?1:0,navn:'',model:bil.model,color:bil.color,up:Object.fromEntries(UDELE.map(k=>[k,bil.up[k]||0])),gearing:Math.round((bil.gearing||0)*10),engine:Math.round(bil.engine),tires:Math.round(bil.tires),bodyc:Math.round(bil.bodyc),rut:rutine(bil),d:o.d||0,wet:o.wet?1:0,tired:o.tired||0,ms:Math.round(ms*1000),a:r.spor,N:r.spor.length/(drag?1:3)};
+  if(!drag){Object.assign(U,{nr:o.nr+(o.j||0)*7919,km:Math.round(o.km*100),night:o.night?1:0,skill:Math.round(o.rival.skill*1000)});[U.tjek,U.antal]=baneTjek(r);}return U;}
+// kan løbet, der lige er slut, sendes videre?
+const udfKan=x=>!!(race&&race.o.snap&&race.spor&&race.mtime!=null&&!x.foul&&!x.opgav);
+const udfSted=()=>/^https?:$/.test(location.protocol)&&!/^(localhost|127\.|\[)/.test(location.hostname)?location.origin+location.pathname:UDFHJEM;
+const udfHvad=U=>`${MODELS[U.model].name}, ${U.drag?`402 meter i ${DISTRICTS[U.d].name}`:`${String(U.km/100).replace('.',',')} km i ${DISTRICTS[U.d].name}`}${U.drag?'':U.night?', i mørke':', ved solopgang'}${U.wet?', regn':''}`;
+function udfSend(U,efter){const g=UDF.get();U.navn=g.navn;let url='';
+  const lav=()=>{url=udfSted()+'#u='+udfPak({...U,navn:U.navn||'En ven'});$('#ulink').value=url;};
+  ask('Udfordr en ven',`<p>Din ven kører den samme ${U.drag?'duel':'bane'} i den samme bil, mod dit spøgelse. Tiden er <strong>${sec(U.ms/1000)}</strong>.</p><p class="dim">${udfHvad(U)}.</p>
+   <label class="felt">Dit navn eller kælenavn<input id="unavn" maxlength="14" autocomplete="off" spellcheck="false" placeholder="En ven" value="${esc(g.navn)}"></label>
+   <label class="felt">Linket<input id="ulink" readonly></label><p class="dim">Hele løbet ligger i linket. Alle, der får det, kan se navnet og køre løbet.</p>`,[['Luk',efter]]);
+  const B=dlg.querySelector('.btns'),knap=(t,f,c)=>{const b=document.createElement('button');b.textContent=t;b.className=c;b.onclick=()=>f(b);B.prepend(b);return b;};
+  const kopi=knap('Kopiér link',async b=>{let ok=false;try{await navigator.clipboard.writeText(url);ok=true;}catch{const e=$('#ulink');e.focus();e.select();try{ok=document.execCommand('copy');}catch{}}b.textContent=ok?'Linket er kopieret':'Markér linket, og kopiér det';setTimeout(()=>b.textContent='Kopiér link',2500);},navigator.share?'':'go');
+  const del=navigator.share?knap('Del link',()=>navigator.share({title:'Nattens Asfalt',text:`${U.navn||'En ven'} udfordrer dig: slå ${sec(U.ms/1000)} i en ${MODELS[U.model].name}`,url}).catch(()=>{}),'go'):kopi;
+  $('#unavn').oninput=e=>{U.navn=navnRen(e.target.value);UDF.set({...UDF.get(),navn:U.navn});lav();};$('#ulink').onfocus=e=>e.target.select();lav();del.focus({preventScroll:true});}
+
+/* ---------- Modtag ---------- */
+const udfHjem=()=>show(G0?'meet':'title');
+// kaldes, hver gang en skærm vises. Ligger der en udfordring i adressen, åbnes den
+function udfStart(){const m=/^#u=([\w-]+)/.exec(location.hash);if(!m)return;try{history.replaceState(null,'',location.pathname+location.search);}catch{}if(location.hash)location.hash='';const U=udfAabn(m[1]);
+  if(typeof U==='string')return ask('Udfordringen kan ikke åbnes',`<p>${U}</p>`,[['Luk',null,'go']]);
+  const g=UDF.get();if(!g.L.some(q=>q.k===m[1])){g.L.unshift({k:m[1],navn:U.navn,ms:U.ms,hvad:udfHvad(U),bedst:null});g.L.length=Math.min(g.L.length,6);UDF.set(g);}udfAsk(m[1],U);}
+function udfAsk(k,U=udfAabn(k)){if(typeof U==='string'){const g=UDF.get();g.L=g.L.filter(q=>q.k!==k);UDF.set(g);return ask('Udfordringen kan ikke køres',`<p>${U}</p>`,[['Luk',()=>show(screen),'go']]);}
+  const q=UDF.get().L.find(q=>q.k===k);
+  ask(`${esc(U.navn)} udfordrer dig`,`<p>Slå <strong>${sec(U.ms/1000)}</strong>. ${udfHvad(U)}.</p><p>Du låner bilen og kører mod spøgelset af ${esc(U.navn)}. ${U.drag?'Få viseren op i det gule felt, slip koblingen på grønt, og skift gear i det gule felt.':'Du kan køre lige igennem det.'} Det koster ingenting, og du kan prøve lige så mange gange, du vil.</p>${q?.bedst?`<p>Din bedste tid er ${sec(q.bedst/1000)}.</p>`:''}${Styr.guide(U.drag?'Duel':'Landevej')}`,[['Kør',()=>udfKoer(k,U),'go'],['Ikke nu',()=>{if(screen==='title'||screen==='meet')show(screen);}]]);}
+function udfKoer(k,U){Snd.init();const o=udfO(U,{onEnd:x=>udfSlut(k,U,x)});o.snap={...o.me,up:{...o.me.up}};visLoeb(U.drag?new UdfDuel(o):new DagRace(o),U.drag?'drag':'road',o.me);race.igen=()=>udfKoer(k,U);}
+function udfSlut(k,U,x){if(x.opgav)return udfHjem();const N=esc(U.navn),L=[],ms=x.time==null?null:Math.round(x.time*1000),d=ms==null?0:U.ms-ms,f=`${(Math.abs(d)/1000).toFixed(2).replace('.',',')} sekunder`,g=UDF.get(),q=g.L.find(q=>q.k===k),foer=q?.bedst,svar=ms==null?null:udfFra(race,race.o.snap,x.time);
+  if(ms==null)L.push(x.foul?'Du kørte før grønt, og så tæller løbet ikke.':x.blown?'Motoren brændte sammen undervejs.':x.wreck?'Bilen kan ikke køre videre. Den var heldigvis kun til låns.':'Du nåede ikke i mål.');
+  else{L.push(`Dig <strong>${sec(ms/1000)}</strong>, ${N} ${sec(U.ms/1000)}.`);L.push(d>0?`Du var ${f} hurtigere. Send svar, så kan ${N} prøve at tage den tilbage.`:d<0?`${N} var ${f} hurtigere.`:'Helt lige. Det sker næsten aldrig.');
+    if(U.drag)L.push(`Reaktion ${sec(x.react)}, ${x.perfect===1?'ét perfekt skift':x.perfect+' perfekte skift'}.`);else L.push(x.hits?`Du ramte noget ${x.hits===1?'én gang':x.hits+' gange'}.`:'Du ramte ingenting.');
+    if(foer&&ms<foer)L.push(`Det er din bedste tid i den her udfordring.`);if(q&&(!foer||ms<foer)){q.bedst=ms;UDF.set(g);}}
+  const b=[['Kør igen',()=>udfKoer(k,U),d>0?'':'go']];if(svar)b[d>0?'unshift':'push'](['Send svar',()=>udfSend(svar,udfHjem),d>0?'go':'']);b.push([G0?'Til træffet':'Til forsiden',udfHjem]);
+  ask(ms==null?'Løbet endte her':d>0?`Du slog ${N}`:d<0?`${N} vandt`:'Uafgjort',L.map(l=>`<p>${l}</p>`).join(''),b);}
+const udfStand=q=>q.bedst==null?'Ikke kørt endnu':q.bedst<q.ms?`<strong class="gain">Slået</strong> med ${sec((q.ms-q.bedst)/1000)}`:`Du mangler ${sec((q.bedst-q.ms)/1000)}`;
+function udfBoks(){const L=UDF.get().L;if(!L.length)return'';return `<section class="dist"><h3>Udfordringer</h3><p class="dim">Løb, du har fået af venner. De koster hverken penge eller en nat.</p><div class="udf">${L.map((q,i)=>`<div class="row"><div><strong>${esc(q.navn)}</strong> ${sec(q.ms/1000)}<br><small>${esc(q.hvad)}</small></div><span>${udfStand(q)}</span><button data-a="udf:${i}">Kør</button></div>`).join('')}</div></section>`;}
+addEventListener('hashchange',()=>{if(!race&&!dlg.open)udfStart();});
+</script><script>
 // Spillets tilstand, økonomi, skærme og løkke.
 const $=s=>document.querySelector(s), kr=n=>Math.round(n).toLocaleString('da-DK')+' kr.', sec=t=>t.toFixed(2).replace('.',',')+' s';
 const cv=$('#cv'),GL=World.init(cv),dlg=$('#dlg'),KEY='nattens-asfalt-2';
@@ -2237,7 +2335,7 @@ const store={get(){try{return JSON.parse(localStorage.getItem(KEY))}catch{return
 const my=()=>G0.cars[G0.act], esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 /* ---------- Skærme ---------- */
-function show(s){ if(s!=='shop'&&screen==='shop')World.maal=0; prove=null; screen=s; race=null; $('#hud').hidden=true; $('#ui').hidden=false; $('#top').hidden=s==='title'; if(G0&&s==='garage')skridtTjek(); if(G0)store.set(); render(); }
+function show(s){ if(s!=='shop'&&screen==='shop')World.maal=0; prove=null; screen=s; race=null; $('#hud').hidden=true; $('#ui').hidden=false; $('#top').hidden=s==='title'; if(G0&&s==='garage')skridtTjek(); if(G0)store.set(); render(); udfStart(); }
 function topbar(){ $('#top').innerHTML=`<b>Nattens Asfalt</b><nav>${[['garage','Garage'],['shop','Værksted'],['market','Brugtmarked'],['meet','Træf']].map(([k,n])=>`<button data-a="go:${k}" ${screen===k?'aria-current="page"':''}>${n}</button>`).join('')}</nav>
  <span class="st"><strong>${kr(G0.money)}</strong></span><span class="st">Nat <strong>${G0.day}</strong></span><span class="st">${G0.wet?'Regn':'Tørt'}</span>${tired()?`<span class="st">Træt <strong>${tired()}/3</strong></span>`:''}<span class="st">Eftersøgt <strong>${Math.round(G0.heat)} %</strong></span><button data-a="valg">Valg</button>`; }
 const bar=(v,plain)=>`<div class="bar"><i class="${plain?'mid':v<40?'low':v<70?'mid':''}" style="width:${v}%"></i></div>`;
@@ -2255,7 +2353,7 @@ function advice(c){const {stay,swap}=paths(c),b=bestPart(c),win=swap&&swap.r>sta
 function spec(c){const m=MODELS[c.model],s=stats(c,false),q=quarter(c);return `<div class="spec"><div><b>${Math.round(s.P/735.5/.88)}</b>hestekræfter</div><div><b>${Math.round(s.mass)}</b>kg</div><div><b>${q.t.toFixed(1).replace('.',',')}</b>sek. på 402 m</div><div><b>${Math.round(s.mu*100)}</b>vejgreb</div><div><b>${Math.round(s.top*3.6)}</b>km/t gearing</div><div><b>${m.ev?'El':m.gears+' gear'}</b>drivlinje</div></div>`;}
 function render(){
   const u=$('#ui'),c=G0&&my(); if(screen!=='title')topbar();
-  if(screen==='title'){const sv=store.get();u.innerHTML=`<div class="title"><h1>Nattens Asfalt</h1><p>Køb en træt bil for dine sidste penge. Gør den hurtig. Kør om kap gennem havnebyen, til kun Vesper er tilbage.</p><div class="btns">${sv?'<button class="go" data-a="load">Fortsæt</button>':''}<button class="${sv?'':'go'}" data-a="new">Nyt spil</button></div></div>`;return;}
+  if(screen==='title'){const sv=store.get();u.innerHTML=`<div class="title"><h1>Nattens Asfalt</h1><p>Køb en træt bil for dine sidste penge. Gør den hurtig. Kør om kap gennem havnebyen, til kun Vesper er tilbage.</p><div class="btns">${sv?'<button class="go" data-a="load">Fortsæt</button>':''}<button class="${sv?'':'go'}" data-a="new">Nyt spil</button>${(q=>q?`<button data-a="udf:0">Kør mod ${esc(q.navn)}</button>`:'')(UDF.get().L[0])}</div></div>`;return;}
   if(screen==='garage'){u.innerHTML=c?`<div class="name"><h1>${MODELS[c.model].name}</h1><p>${tagK(rating(c))} Værdi ca. ${kr(value(c))}${c.arv?' Ladefund':''}</p></div>
    <div class="cars">${G0.cars.length>1?G0.cars.map((k,i)=>`<button data-a="act:${i}" aria-pressed="${i===G0.act}">${MODELS[k.model].name} <small>${rating(k)}</small></button>`).join(''):''}</div>
    <div class="side">${skridtBoks()}<div class="goal"><small>Næste mål${season()>1?`, sæson ${season()}`:''}</small><p>${goal()}</p>${G0.won.vesper?'':bar(rep(topD()),1)}</div>${revBoks()}${tipBoks()}${dagTip()}${c.lade?ladeBoks(c):''}${spec(c)}
@@ -2276,7 +2374,7 @@ function render(){
    const card=(D,key,head,txt,lock,tag)=>`<article class="card ${D.kind==='rival'&&G0.won[D.id]?'won':''}"><canvas data-mc="${key}" width="640" height="270"></canvas><div class="row"><h3>${head}</h3>${tag}</div><p class="${D.id||hist(D)?'say':''}">${txt}</p>${histLinje(D)}<p class="dim">${tagK(D.r)} ${D.kind==='rival'||D.kind==='revanche'?'':D.name+' i '}${MODELS[D.car.model].name}<br>${way(D.mode)}${D.mode==='road'||D.mode==='jagt'?`, ${String(D.km).replace('.',',')} km`:''}${D.mode!=='drag'?isNight(D)?', i mørke':', ved solopgang':''}${c&&!lock?'. '+oddsTag(c,D.r,D.skill):''}</p><p>Vind <strong class="price sm">${kr(D.prize)}</strong> <span class="dim">${D.fee?`Tab ${kr(D.fee)}`:`${LIS} dækker, hvis du taber.`}${D.boss||rep(D.d)>=100?'':` Respekt +${D.rep}`}</span></p><div class="act"><button class="go" data-a="race:${key}" ${lock?'disabled':''}>${lock||'Kør'}</button></div></article>`;
    u.innerHTML=`<div class="full"><h2>Træffet</h2><p class="dim">${c?`Du holder i din ${MODELS[c.model].name} ${tagK(rating(c))}${form(c)<rating(c)-8?`, men sliddet trækker den ned på ${form(c)}`:''}. `:'Du kom til fods. '}${G0.wet?'Det regner, så vejgrebet er dårligt. ':''}${G0.heat>=40?'Politiet leder efter dig og dukker op på landevejen. Slip fra dem i en politijagt, så falder interessen.':''}</p>
    ${G0.cars.length>1?`<div class="tabs">${G0.cars.map((k,i)=>`<button data-a="pick:${i}" aria-pressed="${i===G0.act}">${MODELS[k.model].name} <small>${rating(k)}</small></button>`).join('')}</div>`:''}
-   ${dagBoks()}
+   ${dagBoks()}${udfBoks()}
    <section class="dist"><h3>Nattens løb</h3><p class="dim">Nye tilbud hver nat. Et løb eller en vagt, så er natten gået.</p><div class="grid">${G0.rev?(v=>card(v,'v','Revanche: '+v.name,replik(v),barred(v,c),`<span class="tag b">${naetter(G0.rev.til-G0.day)}</span>`))(revDeal()):''}${G0.offers.map((q,i)=>{const o=getDeal('o'+i);return card(o,'o'+i,KIND[o.kind][0],(o.cap?`Grænsen er klasse ${o.cap}. `:'')+(hist(o)?replik(o):KIND[o.kind][1]),barred(o,c),`<span class="tag">${DISTRICTS[o.d].name}</span>`);}).join('')}</div></section>
    <section class="dist"><h3>Distrikterne${season()>1?`, sæson ${season()}`:''}</h3><div class="tabs">${DISTRICTS.map((d,i)=>`<button data-a="tab:${i}" aria-pressed="${i===tab}" ${open(i)?'':'disabled'}>${d.name}</button>`).join('')}</div>
    <p>${D.text}</p><div class="resp"><span>Respekt ${rep(tab)} af 100</span>${bar(rep(tab),1)}</div><p class="dim">${G0.won[bossOf(tab).id]?`${bossOf(tab).name} er slået.`:rep(tab)<100?`Ved 100 vil ${bossOf(tab).name} køre mod dig.`:`${bossOf(tab).name} er klar til dig.`}</p>
@@ -2315,15 +2413,15 @@ const ACT={
   buy(i){const m=G0.market[i];if(m.ask>G0.money)return;if(G0.cars.length>=5)return ask('Garagen er fuld','<p>Der er plads til fem biler. Sælg en først.</p>',[['Forstået',null,'go']]);G0.money-=m.ask;G0.cars.push(m.c);G0.act=G0.cars.length-1;G0.market.splice(i,1);show('garage');},
   haggle(i){const m=G0.market[i],bid=f=>()=>{const p=Math.round(m.ask*f/100)*100;if(f>=m.min){m.ask=p;m.pat=0;ask('Aftale',`<p>Sælgeren går med til ${kr(p)}</p>`,[['Fint',()=>show('market'),'go']]);}else{m.pat--;if(!m.pat){G0.market.splice(i,1);ask('Annoncen er væk','<p>Sælgeren gad ikke mere og kørte sin vej.</p>',[['Ærgerligt',()=>show('market'),'go']]);}else ask('Nej tak','<p>Sælgeren ryster på hovedet. Du har ét forsøg mere, før de mister tålmodigheden.</p>',[['Okay',()=>show('market'),'go']]);}};
     ask('Byd på bilen',`<p>${MODELS[m.c.model].name} står til ${kr(m.ask)} Et for lavt bud kan koste dig handlen.</p>`,[.9,.82,.75].map(f=>[kr(Math.round(m.ask*f/100)*100),bid(f)]).concat([['Fortryd']]));},
-  dag(){dagAsk();},
+  dag(){dagAsk();}, udf(i){const q=UDF.get().L[i];if(q)udfAsk(q.k);},
   race(k){const D=getDeal(k),c=my(),b=[];if(!c)return;const no=barred(D,c);if(no&&c.engine<20)return ask('Motoren er færdig','<p>Den skal repareres, før du kan køre.</p>',[['Til værkstedet',()=>show('shop'),'go'],['Luk']]);if(no)return;
     const rv=k[0]==='r'&&RIVALS[k.slice(1)],wet=D.wet??G0.wet;if(rv&&bossLock(rv))return;
     b.push([D.mode==='jagt'?'Flygt':`Kør om ${kr(D.prize)}`,()=>startRace(D,false),'go']);if(rv&&canPink(rv,c))b.push(['Kør om bilerne',()=>startRace(D,true)]);b.push(['Ikke i nat']);
     ask(D.mode==='jagt'?'Politijagt':D.name,`<p class="${rv||hist(D)?'say':''}">${rv||hist(D)?replik(D):KIND[D.kind][1]}</p>${histLinje(D)}<p>${D.mode==='drag'?'402 meter lige ud. Hold omdrejningerne i det gule felt, slip koblingen på grønt, og skift gear i det gule felt.':D.mode==='jagt'?`${String(D.km).replace('.',',')} kilometer til jernbanen. Når du over, spærrer toget vejen for dem. Ligger de tæt på, fyldes den blå måler. Er den fuld, er du taget.</p><p>De kan ikke se forbi din bil. Skift bane i sidste øjeblik, så kører de ind i det, du undgik. Du kan også skubbe dem væk. Hver vogn, du slipper af med, giver 10 % ekstra. Hold øje med vejspærringer, og hop over sømmåtterne.`:D.mode==='road'?`${String(D.km).replace('.',',')} kilometer landevej, set bagfra bilen. Bilen giver selv gas. Skift mellem de tre baner med pil til siden eller et swipe. Hop over de stribede bomme med pil op, og brems med pil ned. Modkørende kommer i venstre bane.`:'Først 402 meter, derefter landevejen. Taber du ét løb, er natten slut.'}</p><p>Din bil ${tagK(form(c))} mod ${tagK(D.r)}. ${oddsTag(c,D.r,D.skill)}</p>${mindeTekst(D)?`<p>${mindeTekst(D)}</p>`:''}<p class="dim">${D.mode==='jagt'?`Går det galt, koster det ${kr(D.fee)} Bliver du taget, får du også en bøde.`:D.fee?`Taber du, koster det ${kr(D.fee)}`:`Taber du, dækker ${LIS} din indsats.`}${wet?' Vejen er våd.':''}${isNight(D)?' Landevejen er mørk. Gule lygter kan du hoppe over, røde skal du uden om.':''}${tired()?` Du er træt (${tired()} af 3).`:''}${rv&&canPink(rv,c)?' Kører I om bilerne, får vinderen begge. Det kan du kun gøre én gang i hvert distrikt.':''}</p>`,b);},
 };
 function startRace(D,pink,leg=0){
-  const c=my(),mode=D.mode==='both'?(leg?'road':'drag'):D.mode,o={me:c,rival:{name:D.name,car:full(D),skill:D.skill,nag:D.nag},wet:D.wet??G0.wet,heat:Math.max(G0.heat,D.heat||0),tired:tired(),km:D.km,night:isNight(D),d:D.d,onEnd:x=>raceEnd(D,pink,leg,mode,x)};
-  Snd.init();visLoeb(mode==='drag'?new DragRace(o):mode==='jagt'?new Jagt(o):new RoadRace(o),mode,c);
+  const c=my(),mode=D.mode==='both'?(leg?'road':'drag'):D.mode,o={me:c,rival:{name:D.name,car:full(D),skill:Math.round(D.skill*1000)/1000,nag:D.nag},wet:D.wet??G0.wet,heat:Math.max(G0.heat,D.heat||0),tired:tired(),km:D.km,night:isNight(D),d:D.d,onEnd:x=>raceEnd(D,pink,leg,mode,x),snap:mode==='jagt'?null:{...c,up:{...c.up}},nr:Math.floor(Math.random()*1e7)};
+  Snd.init();visLoeb(mode==='drag'?new DragRace(o):mode==='jagt'?new Jagt(o):medFroe(o.nr,()=>new RoadRace(o)),mode,c);
 }
 function visLoeb(r,mode,c){
   race=r;for(const k in held)held[k]=false;
@@ -2337,10 +2435,10 @@ function raceEnd(D,pink,leg,mode,x){
   if(x.react!=null&&!x.foul)L.push(`Reaktion ${sec(x.react)}, ${x.perfect} perfekte skift.`);
   if(x.dmg.body>1)L.push(`Karrosseriet tog ${Math.round(x.dmg.body)} % skade.`);
   if(x.win&&D.mode==='both'&&!leg){store.set();return ask('Første løb er dit',`<p>${L.join(' ')}</p><p>Nu venter landevejen.</p>`,[['Kør videre',()=>startRace(D,pink,1),'go']]);}
-  const s=settle(D,x,pink),rd=lisRaad(D,x),html=`<p>${L.join(' ')}</p>`+s.lines.map(l=>`<p>${l}</p>`).join('')+(rd?`<p class="raad"><strong>${LIS}:</strong> ${rd}</p>`:'');store.set();
+  const ven=udfKan(x)?udfFra(race,race.o.snap,race.mtime):null,s=settle(D,x,pink),rd=lisRaad(D,x),html=`<p>${L.join(' ')}</p>`+s.lines.map(l=>`<p>${l}</p>`).join('')+(rd?`<p class="raad"><strong>${LIS}:</strong> ${rd}</p>`:'');store.set();
   if(s.first&&D.id==='vesper'){G0.vesper++;store.set();return ask(season()>1?`Sæson ${season()} er din`:'Byen er din',html+`<p>Vesper blinker én gang med lygterne og kører ud af byen. Du har brugt ${G0.day-1} nætter og vundet ${G0.wins} løb. Når du er klar, kan du starte en ny og hårdere sæson på træffet.</p>`,[['Tilbage til garagen',()=>show('garage'),'go']]);}
   if(D.boss&&x.win)tab=null;
-  ask(D.mode==='jagt'?(x.win?'Du slap væk':x.busted?'Du blev taget':'Flugten endte her'):x.win?'Du vandt':'Du tabte',html,[['Til garagen',()=>show('garage'),'go'],['Til værkstedet',()=>show('shop')],['Til træffet',()=>show('meet')]]);
+  ask(D.mode==='jagt'?(x.win?'Du slap væk':x.busted?'Du blev taget':'Flugten endte her'):x.win?'Du vandt':'Du tabte',html,[['Til garagen',()=>show('garage'),'go'],['Til værkstedet',()=>show('shop')],['Til træffet',()=>show('meet')],...(ven?[['Udfordr en ven',()=>udfSend(ven,()=>show('garage'))]]:[])]);
 }
 
 /* ---------- Input ---------- */

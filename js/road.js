@@ -25,7 +25,7 @@ class RoadRace{
   constructor(o){ this.o=o;const S=this.S=makeTrack(o.km||3,o.d||0);this.len=S.finish*SEG;this.st=stats(o.me,o.wet);this.s=newSim(this.st);this.rst=stats(o.rival.car,o.wet);this.r=newSim(this.rst);
     this.nm=BODY[o.me.model].L/2;this.nr=BODY[o.rival.car.model].L/2;this.s.x=-.4-this.nm;this.r.x=-.4-this.nr;for(const[c,l]of[[this.s,0],[this.r,-1]])Object.assign(c,{lane:l,from:l,lat:l*LANE,y:S[0].y,vy:0,air:false,pitch:0,lv:0});
     this.t=0;this.green=3;this.msg='Gør dig klar';this.msgT=3;this.body=0;this.hits=0;this.wear=4;this.shake=0;this.done=0;this.jumps=0;this.inv=0;this.slow=0;this.near=0;
-    this.layout();this.cop=o.heat>=40?{x:-1,state:0,v:0,lat:0,catch:0,t:0}:null; Snd.engine(o.me); }
+    this.spor=[];this.n=0;this.layout();this.cop=o.heat>=40?{x:-1,state:0,v:0,lat:0,catch:0,t:0}:null; Snd.engine(o.me); }
   // rækker af forhindringer med plads efter bilens fart. Der er altid en bane fri eller en lav bom
   layout(){ const S=this.S,ref=clamp(this.st.top*.72,30,62);this.ob=[];this.tr=[];
     const seen=x=>{const a=x-ref*1.5,ya=yAt(S,a)+2.9,yb=yAt(S,x)+.4;for(let q=.1;q<1;q+=.1)if(yAt(S,a+(x-a)*q)>ya+(yb-ya)*q)return false;return true;},tall=()=>pick(['container','halm','kasser','halm','kasser']);
@@ -96,7 +96,9 @@ class RoadRace{
     if(was&&s.lane!==s.from&&!q.lav){const b=s.from;s.from=s.lane;s.lane=b;s.v*=.86;this.body+=3;this.hits++;this.shake=.3;this.inv=.35;this.say('Skramme',.8);Snd.hit(.55,700,.25);return;}
     q.hit=1;q.fall=0;q.side=(Math.sign(q.lat-s.lat)||(q.lane||pick([-1,1])));q.kick=s.v;const f=q.v0<0||q.v<0;this.hurt(q,q.lav?'Gennem bommen':f?'Frontalt!':'Påkørsel!'); }
   // rival: samme regler, men de overser af og til en forhindring
-  drive(dt){ const{r,rst,s}=this,k=this.o.rival.skill,fin=r.x+this.nr>=this.len,a=this.ahead(r,r.lane,1.9);const gab=r.x-s.x,ko=KOER,pres=clamp((-gab-ko.pres[0])/ko.pres[1],0,1);let lim=rst.top*((.80+.2*k)+(.2-.2*k)*pres-ko.sikker[2]*clamp((gab-ko.sikker[0])/ko.sikker[1],0,1));
+  // optager bilen, så løbet kan sendes til en ven som spøgelse
+  optag(){ const s=this.s;if(!this.finished&&this.n%OPT===0)this.spor.push(Math.round(s.x*10),Math.round(s.lat*20),Math.round(Math.max(0,s.y-yAt(this.S,s.x))*20));this.n++; }
+  drive(dt){ this.optag();const{r,rst,s}=this,k=this.o.rival.skill,fin=r.x+this.nr>=this.len,a=this.ahead(r,r.lane,1.9);const gab=r.x-s.x,ko=KOER,pres=clamp((-gab-ko.pres[0])/ko.pres[1],0,1);let lim=rst.top*((.80+.2*k)+(.2-.2*k)*pres-ko.sikker[2]*clamp((gab-ko.sikker[0])/ko.sikker[1],0,1));
     if(this.o.rival.nag&&r.x-s.x>26&&r.x<this.len*.7&&s.v>15)lim=Math.min(lim,Math.max(15,s.v*.93)); // venter på dig for at kunne spærre
     // én gang pr. række afgøres det, om rivalen sover i timen
     const row=Math.round((r.x+a.d)/12);if(a.t<1.9&&row!==r.row){r.row=row;r.miss=this.t>(r.ro||0)&&Math.random()<(1.13-k)*ko.fejl*(1-.5*pres);}const miss=r.miss&&a.t<1.9;

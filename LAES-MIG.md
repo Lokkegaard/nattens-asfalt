@@ -52,6 +52,12 @@ De fleste landevejsløb køres i mørke, resten ved solopgang. Kortet på træff
 - Bronze, sølv og guld giver penge. Præmien gælder den bedste medalje pr. dag og stiger 10 % for hver dag i træk, højst 50 %
 - Tider og medaljer gemmes for sig selv, så et nyt spil ikke sletter dem
 
+## Udfordr en ven
+- Efter et løb på landevejen eller i en duel kan du lave et link. Din ven kører samme bane i samme bil mod dit spøgelse, også uden at have spillet før
+- Slår din ven dig, kan du få et link tilbage med det nye løb
+- Hele løbet ligger i linket, så der er ingen server. Navnet, du skriver, kan ses af alle, der får linket
+- Ændres banerne eller bilernes fart i en ny version af spillet, kan gamle links ikke køres længere
+
 ## Ladefund
 - Når du vinder, kan du få et rygte om en bil i en lade. Det står i garagen og holder i fem nætter. Der er kun ét rygte eller projekt ad gangen
 - Bilen står under en presenning. Gætter du den på formen, slår ejeren 15 % af prisen. Derefter kan du undersøge to af tre ting med lygten: motor, bund og papirer
@@ -61,6 +67,7 @@ De fleste landevejsløb køres i mørke, resten ved solopgang. Kortet på træff
 
 ## Ret i spillet
 - `js/start.js`: prøveturen, de første skridt og Lis' råd. `OEVE` er trinnene på landevejen, `SKRIDT` er skridtene i garagen
+- `js/udfordring.js`: udfordringer til venner. `udfKode` er formatet i linket. Skift `UDFV`, hvis det ændres
 - `js/styring.js`: controller, telefonknapper, pause, vibration og valg
 - `js/daglig.js`: dagens løb og spøgelsesbilen. `MEDALJE` styrer tider og præmier, `dagens` vælger bil og vejr, og `dagRef` finder den bedst mulige tid
 - `js/minde.js`: rivalernes hukommelse. `MINDE` er replikkerne og sindet, `REV` og `OPG` styrer revancher og tuning

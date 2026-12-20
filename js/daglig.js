@@ -4,6 +4,9 @@ const DAGKEY='nattens-asfalt-dag', OPT=12; // der gemmes en position for hvert 1
 // medaljer: [navn, tid i forhold til den bedst mulige kørsel, penge]. Ekko kører præcis på grænsen til sølv
 const MEDALJE=[['Bronze',1.15,1500],['Sølv',1.05,3000],['Guld',1.02,5000]];
 const froe=n=>{let s=(Math.imul(n+11,48271)^0x5bd1e995)>>>0;return()=>{s=s+0x6d2b79f5>>>0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};};
+// kører f med faste tilfældige tal, så den samme bane kan laves igen. stille: uden lyd
+const medFroe=(n,f)=>{const q=Math.random;Math.random=froe(n);try{return f();}finally{Math.random=q;}};
+function stille(f){const L={};for(const k of['hit','tone','set','stop','engine'])if(Snd[k]){L[k]=Snd[k];Snd[k]=()=>{};}try{return f();}finally{Object.assign(Snd,L);}}
 let dagNr=()=>{const d=new Date();return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);};
 const dagNavn=nr=>new Date(nr*864e5).toLocaleDateString('da-DK',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'});
 function dagens(nr=dagNr()){const K=Object.keys(MODELS),r=froe(nr),model=K[nr*7%K.length],c=Object.keys(COLORS);r();
@@ -11,10 +14,10 @@ function dagens(nr=dagNr()){const K=Object.keys(MODELS),r=froe(nr),model=K[nr*7%
 
 class DagRace extends RoadRace{
   constructor(o){ // banens forhindringer trækkes med datoen som startværdi
-    const q=Math.random;Math.random=froe(o.nr+(o.j||0)*7919);try{super(o);}finally{Math.random=q;}
+    medFroe(o.nr+(o.j||0)*7919,()=>super(o));
     this.S.fro=1+o.nr%9999;this.r.x=-1e6;this.spor=[];this.n=0;this.sg=o.spor||null;this.gh=null;if(this.sg)this.spoeg(); }
   // i stedet for en rival: optag bilen, og flyt spøgelset
-  drive(){ const s=this.s;if(!this.finished&&this.n%OPT===0)this.spor.push(Math.round(s.x*10),Math.round(s.lat*20),Math.round(Math.max(0,s.y-yAt(this.S,s.x))*20));this.n++;if(this.sg)this.spoeg(); }
+  drive(){ this.optag();if(this.sg)this.spoeg(); }
   spoeg(){ const A=this.sg.a,N=A.length/3,u=this.n/OPT/(this.sg.k||1),i=clamp(Math.floor(u),0,N-2),f=u-i,g=j=>A[i*3+j]+(A[i*3+3+j]-A[i*3+j])*(j?Math.min(1,f):f),x=g(0)/10,lat=g(1)/20;
     const o=this.gh||{lat,lv:0},v=(lat-o.lat)*120;this.gh={x,lat,h:g(2)/20,lv:o.lv+(v-o.lv)*.12,car:this.o.me,ude:clamp((f-1)/12,0,1)}; }
   hud(){ const h=super.hud(),g=this.gh;return {...h,ri:g?clamp((g.x+this.nm)/this.len,0,1):null,gap:g?g.x-this.s.x:null}; }
@@ -22,14 +25,14 @@ class DagRace extends RoadRace{
 }
 const dagO=(D,x={})=>{const me=newCar(D.car.model,D.car);return {nr:D.nr,me,rival:{name:D.name,car:me,skill:.62},wet:D.wet,night:D.night,heat:0,tired:0,km:D.km,d:D.d,onEnd(){},...x};};
 // kører banen uden lyd og billede for at finde den bedst mulige tid. Det bliver også Ekkos spor
-function dagRef(D){ const L={};for(const k of['hit','tone','set','stop','engine'])if(Snd[k]){L[k]=Snd[k];Snd[k]=()=>{};}let b=null;
+const dagRef=D=>stille(()=>{let b=null;
   // kan banen ikke køres uden at ramme noget, prøves en ny udgave af den (j). Alle får den samme
-  try{ud:for(let j=0;j<8;j++)for(const se of[1.3,1.0,1.6,.8,1.15]){const q=new DagRace(dagO(D,{j}));
+  ud:for(let j=0;j<8;j++)for(const se of[1.3,1.0,1.6,.8,1.15]){const q=new DagRace(dagO(D,{j}));
     for(let i=0;i<120*150&&!q.finished;i++){const s=q.s,a=q.ahead(s,s.lane,2.4);
       if(a.t<se&&!s.air&&Math.abs(s.lat-s.lane*LANE)<.5){if(a.low){if(a.d<s.v*.25)q.press('hop');}else{const d=q.plan(s);if(d)q.press(d<0?'left':'right');}}
       if(s.v>q.st.top*.55&&a.t>1.2)q.press('nos');q.update(1/120,{brake:a.t<.55&&!a.low&&!s.air&&s.lane===s.from});if(Math.abs(s.lat-s.lane*LANE)<.05)s.from=s.lane;}
-    if(q.mtime!=null&&(!b||q.hits<b.hits))b={t:q.mtime,a:q.spor,hits:q.hits,j};if(b&&!b.hits)break ud;}}
-  finally{Object.assign(Snd,L);}return b; }
+    if(q.mtime!=null&&(!b||q.hits<b.hits))b={t:q.mtime,a:q.spor,hits:q.hits,j};if(b&&!b.hits)break ud;}
+  return b; });
 
 const DAG={get(){let g=null;try{g=JSON.parse(localStorage.getItem(DAGKEY));}catch{}const nr=dagNr();g={stime:0,sidst:0,log:{},...g};
     if(g.nr!==nr){g={nr,stime:g.sidst>=nr-1?g.stime:0,sidst:g.sidst,log:Object.fromEntries(Object.entries(g.log).filter(([k])=>+k>nr-7)),n:0,bedst:null,spor:null,med:0,loen:0,ref:null};}return g;},
@@ -45,7 +48,7 @@ function dagBoks(){const D=dagens(),g=DAG.get(),m=MODELS[D.car.model],L=[];for(l
   <div class="uge">${L.join('')}</div><p class="dim">${g.stime>1?`${g.stime} dage i træk. Det giver ${10*Math.min(5,g.stime-1)} % mere i præmie.`:'Kør flere dage i træk, så stiger præmien.'}</p><div class="act"><button class="go" data-a="dag">${g.n?'Kør igen':'Kør'}</button></div></div></div></section>`;}
 const dagTip=()=>{if(DAG.get().n)return '';const D=dagens();return `<div class="goal"><small>Dagens løb</small><p>${MODELS[D.car.model].name} til låns i ${DISTRICTS[D.d].name}.</p><button data-a="dag">Se løbet</button></div>`;};
 function dagAsk(){const D=dagens(),g=DAG.get();if(!g.ref){g.ref=dagRef(D);DAG.set(g);}const R=g.ref,b=[];
-  if(g.spor)b.push(['Kør mod dig selv',()=>dagKoer(D,'mig'),'go']);b.push([g.spor?'Kør mod Ekko':'Kør',()=>dagKoer(D,'ekko'),g.spor?'':'go'],['Luk']);
+  if(g.spor)b.push(['Kør mod dig selv',()=>dagKoer(D,'mig'),'go']);b.push([g.spor?'Kør mod Ekko':'Kør',()=>dagKoer(D,'ekko'),g.spor?'':'go']);if(g.spor)b.push(['Udfordr en ven',()=>{const o=dagO(D,{j:R.j}),r=stille(()=>new DagRace(o));r.spor=g.spor;udfSend(udfFra(r,o.me,g.bedst),()=>show(screen));}]);b.push(['Luk']);
   ask('Dagens løb',`<p>${MODELS[D.car.model].name} i ${DISTRICTS[D.d].name}. ${D.wet?'Vejen er våd. ':''}Bilen er til låns, så skader koster ikke noget, og du kan prøve lige så mange gange, du vil.</p><p class="say">${g.spor?'Spøgelsesbilen er dit eget bedste løb. Du kan køre lige igennem den.':'Alt, du gør, har jeg set før. Følg mit spor, hvis du kan.'}</p>
   <div class="meds">${MEDALJE.map((m,i)=>`<div class="${g.med>i?'har':''}">${medTegn(i+1)}<b>${sec(medTid(R,i))}</b><small>${kr(dagLoen(i+1,g.sidst===D.nr?g.stime:g.stime+1))}</small></div>`).reverse().join('')}</div>${g.bedst!=null?`<p>Din bedste tid er ${sec(g.bedst)}.</p>`:''}<p class="dim">Præmien gælder den bedste medalje, du når i dag. ${D.night?'Landevejen er mørk. Gule lygter kan du hoppe over, røde skal du uden om.':''}</p>`,b);}
 function dagKoer(D,mod){const g=DAG.get();if(!g.ref)g.ref=dagRef(D);g.n++;DAG.set(g);

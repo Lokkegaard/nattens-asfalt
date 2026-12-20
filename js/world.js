@@ -135,7 +135,7 @@ const World={
     const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,sh=!calm&&(r.s.spin>1||r.s.nosT>0)?.03:0,dd=r.o.d||0,T=STRIP[dd],E=wet?{...DUSKW,...(T?{city:T.eve.city??.8,moon:T.eve.moon||DUSK.moon}:{})}:{...DUSK,...T?.eve};r.zm=(r.zm??6.0)+((6.0+v*.035-(r.s.nosT>0?.4:0))-(r.zm??6.0))*.05;
     const x=r.cam-2.45,hw=r.zm*1.6,D=(tall?5.2*H/W:Math.max(r.zm,hw*H/W))/Math.tan(.2),cam=this.side([x+(tall?.8:2.8+v*.06)+rnd(-sh,sh),1.2+rnd(-sh,sh),-.6],D,T?.el||.30,.4);cam.oy=tall?.05:.14;s.cam(cam.e,cam.t);
     const L=this.quayItems(items,x,s,dd,r.t),sp=[];
-    const put=(car,S,z,i,o)=>{const b=BODY[car.model],{M,mesh}=CAR.push(items,car,[S.x-.35-b.L/2,0,z],0,{rot:r.rot[i],head:3.2,...o});this.shadowBlob(s,M,mesh);this.carFx(car,M,mesh,s,{...o,beam:0});sp.push(this.spot(M,mesh));return M;};
+    const put=(car,S,z,i,o)=>{const b=BODY[car.model],{M,mesh}=CAR.push(items,car,[S.x-.35-b.L/2,0,z],0,{rot:r.rot[i],head:3.2,...o});if(i&&r.sg){const q=items[items.length-1];q.gh=.55;q.cast=false;return M;}this.shadowBlob(s,M,mesh);this.carFx(car,M,mesh,s,{...o,beam:0});sp.push(this.spot(M,mesh));return M;};
     const acc=(S,on)=>on&&S.shift<=0?.022:0;r.sq=r.sq||[0,0];r.sq[0]+=((r.finished?-.025:acc(r.s,r.phase==='race'&&!r.s.blown))-r.sq[0])*.12;r.sq[1]+=((r.rtime!=null?-.025:acc(r.r,r.r.v>0))-r.sq[1])*.12;
     const idle=r.phase==='ready'?Math.sin(r.t*70)*.0016*r.rev:0;
     put(r.o.rival.car,r.r,-2.5,1,{squat:r.sq[1],brake:r.rtime!=null,tail:r.rtime!=null?6:1.3,nos:r.r.nosT>0});put(r.o.me,r.s,2.5,0,{squat:r.sq[0]+idle,brake:r.finished,tail:r.finished?6:1.3,nos:r.s.nosT>0});

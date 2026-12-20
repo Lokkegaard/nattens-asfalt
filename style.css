@@ -99,3 +99,7 @@ button{touch-action:manipulation}#hud,#touch{user-select:none;-webkit-user-selec
 .lis{border:1px solid #6a5426}.lis ol{list-style:none;margin:8px 0 10px;padding:0;display:flex;flex-direction:column;gap:5px}.lis li{color:var(--dim);padding-left:24px;position:relative}.lis li::before{content:"";position:absolute;left:2px;top:6px;width:10px;height:10px;border-radius:50%;border:2px solid var(--line)}.lis li.ok::before{background:var(--ok);border-color:var(--ok)}.lis li.nu{color:var(--bone);font-weight:600}.lis li.nu::before{border-color:var(--sod)}.lis .act{display:flex;gap:8px;flex-wrap:wrap}
 .raad{border-left:2px solid var(--sod);padding-left:10px}
 @media(max-height:520px) and (orientation:landscape){#laer{top:40px;padding:8px 12px;gap:4px;width:min(430px,62%)}#laer.duel{top:78px;left:6vw;transform:none;width:46%}#laer p{font-size:14px}#laer b{font-size:21px}#laer button{min-height:34px}}
+
+/* ---------- Udfordringer ---------- */
+.felt{display:flex;flex-direction:column;gap:5px;margin:12px 0;font-size:15px;color:var(--dim)}.felt input{font:inherit;font-size:17px;color:var(--bone);background:#0b1517;border:1px solid var(--line);border-radius:5px;padding:10px 12px;min-height:44px;width:100%;text-overflow:ellipsis}.felt input:focus-visible{outline:2px solid var(--sod);outline-offset:1px}
+.udf{margin-top:12px;max-width:940px}.udf .row{gap:14px}.udf .row>div{flex:1;min-width:0}.udf small{color:var(--dim)}
