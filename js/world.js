@@ -77,11 +77,11 @@ const World={
     const hh=narrow?Math.max(2.75*H/W,5):Math.max(2.6,3.15*H/(W-side)),D=hh/Math.tan(.2),cam=this.side([0,1.0,0],D,.27,.4);cam.ox=side/W;cam.oy=narrow?-.46:.10;s.cam(cam.e,cam.t);
     if(car){const{M,mesh}=CAR.push(items,car,[0,0,.2],this.orbit,{head:.12,tail:.10,steer:.0});this.shadowBlob(s,M,mesh);}for(const x of[-4.3,3.6]){s.glow([x,2.95,-3.3],1.5,[.55,.30,.10]);s.glow([x,2.95,-3.3],.4,[1.4,.8,.3]);}
     const r=rng(8);for(let i=0;i<26;i++){const p=[r()*13-6.5+Math.sin(t*.2+i)*.5,.3+((r()*4+t*.06*(1+i%3))%4),r()*5-2];s.glow(p,.035,[.5,.34,.16]);}
-    R.render('main',w,h,{cam,items,E:STUDIO,lights:[{p:[-4.3,2.9,-2.9],c:[2.7,1.6,.75],r:9},{p:[3.6,2.9,-2.9],c:[2.7,1.6,.75],r:9},{p:[0,3.6,4],c:[.8,.68,.55],r:12}],sprites:s,focus:[0,1,0],shR:9,K:140,dof:[D,3.4,9,.010]}); },
+    R.render('main',w,h,{cam,items,E:STUDIO,lights:[{p:[-4.3,2.9,-2.9],c:[2.7,1.6,.75],r:9},{p:[3.6,2.9,-2.9],c:[2.7,1.6,.75],r:9},{p:[0,3.6,4],c:[.8,.68,.55],r:12}],sprites:s,focus:[0,1,0],shR:9,dof:[D,3.4,9,.010]}); },
   thumb(car,ctx){ const k=car.model+car.color+JSON.stringify(car.up)+(car.bodyc<70);let c=this.thumbs[k];if(!c){const items=[],s=this.spr,w=640,h=270;s.n=0;const m=this.tf||(this.tf=(()=>{const b=new MB(),r=rng(3);b.mat('#8d857a',.9,-5);b.quad([-9,0,8],[9,0,8],[9,0,-1.6],[-9,0,-1.6]);b.mat('#4d7d3d',.9,-4);b.quad([-9,0,-1.6],[9,0,-1.6],[9,0,-9],[-9,0,-9]);b.mat('#8f8272',.95,-10);b.box(0,.35,-2.1,18,.7,.5);for(let i=0;i<14;i++)b.spr(pickR(['rose','busk0','hvid','busk1','gul','lyng'],r),-5.5+i*.85,.0,-2.7-r()*.6,1.1+r()*.4);return b.build();})());items.push({mesh:m,m:ID,cast:true});
       const cam=this.iso([0,.62,0],1.20,Math.PI*.5,.24);s.cam(cam.e,cam.t);const{M,mesh}=CAR.push(items,car,[0,0,0],0,{head:.15,tail:.12});this.shadowBlob(s,M,mesh);
       if(R.cv.width<w||R.cv.height<h){R.cv.width=Math.max(w,R.cv.width);R.cv.height=Math.max(h,R.cv.height);}
-      R.render('thumb',w*1.5|0,h*1.5|0,{cam,items,E:SUN,sprites:s,focus:[0,0,0],shR:7,out:[w,h],K:130});
+      R.render('thumb',w*1.5|0,h*1.5|0,{cam,items,E:SUN,sprites:s,focus:[0,0,0],shR:7,out:[w,h]});
       c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(R.cv,0,R.cv.height-h,w,h,0,0,w,h);this.thumbs[k]=c;}
     ctx.canvas.width=640;ctx.canvas.height=270;ctx.drawImage(c,0,0); },
   // ---- havnekajen
@@ -130,7 +130,7 @@ const World={
   rain(s,cam,v,t,dir=[1,0,0]){const r=rng(77),f=s.f,hh=cam.fov?cam.d*Math.tan(cam.fov/2):cam.h,asp=innerWidth/innerHeight;for(let i=0;i<300;i++){const a=(r()*2-1)*hh*asp*1.1,b=((r()*2.4-t*(2.1+r()*.5))%2.4+2.4)%2.4-1.2,p=[0,1,2].map(k=>cam.t[k]-f[k]*(cam.fov?5:40)+s.r[k]*(a+(cam.ox||0)*hh*asp)+s.u[k]*(b+(cam.oy||0))*hh),e=[p[0]-dir[0]*v*.012,p[1]+hh*.075,p[2]-dir[2]*v*.012];s.line(p,e,hh*.0016,[.16,.20,.215]);}},
   title(t,W,H){const[w,h]=this.size(W,H),s=this.spr,items=[],tall=W<H;s.n=0;const D=tall?46:26,cam=this.side([-1.6+Math.sin(t*.12)*.5,1.6,-.6],D,.30,.40);cam.ox=tall?0:-.34;cam.oy=tall?.3:.12;s.cam(cam.e,cam.t);const L=this.quayItems(items,0,s),sp=[];
     for(const[model,color,x,z,y,up]of[['s14','Signalrød',-2.65,2.2,0,{vaegt:2}],['chal','Petrol',-2.8,-2.6,0,{}],['p911','Kalk',-8.6,-2.6,0,{}]]){const car={model,color,up,bodyc:100},{M,mesh}=CAR.push(items,car,[x,0,z],y,{head:3.2,tail:1.2,steer:y?.3:0});this.shadowBlob(s,M,mesh);this.carFx(car,M,mesh,s,{beam:0});sp.push(this.spot(M,mesh));}
-    R.render('main',w,h,{cam,items,E:DUSK,wet:.55,lights:L,spots:sp,sprites:s,refl:true,focus:[3,0,-3],shR:17,K:74,dof:[D,5,11,.013]});},
+    R.render('main',w,h,{cam,items,E:DUSK,wet:.55,lights:L,spots:sp,sprites:s,refl:true,focus:[3,0,-3],shR:17,dof:[D,5,11,.013]});},
   drag(r,W,H){const[w,h]=this.size(W,H),s=this.spr,items=[],wet=r.o.wet?1:0,v=r.s.v,tall=W<H;s.n=0;
     const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,sh=!calm&&(r.s.spin>1||r.s.nosT>0)?.03:0,dd=r.o.d||0,T=STRIP[dd],E=wet?{...DUSKW,...(T?{city:T.eve.city??.8,moon:T.eve.moon||DUSK.moon}:{})}:{...DUSK,...T?.eve};r.zm=(r.zm??6.0)+((6.0+v*.035-(r.s.nosT>0?.4:0))-(r.zm??6.0))*.05;
     const x=r.cam-2.45,hw=r.zm*1.6,D=(tall?5.2*H/W:Math.max(r.zm,hw*H/W))/Math.tan(.2),cam=this.side([x+(tall?.8:2.8+v*.06)+rnd(-sh,sh),1.2+rnd(-sh,sh),-.6],D,T?.el||.30,.4);cam.oy=tall?.05:.14;s.cam(cam.e,cam.t);
@@ -141,7 +141,7 @@ const World={
     put(r.o.rival.car,r.r,-2.5,1,{squat:r.sq[1],brake:r.rtime!=null,tail:r.rtime!=null?6:1.3,nos:r.r.nosT>0});put(r.o.me,r.s,2.5,0,{squat:r.sq[0]+idle,brake:r.finished,tail:r.finished?6:1.3,nos:r.s.nosT>0});
     for(const p of r.parts){const z=p.lane?-2.5:2.5,a=p.l*.11,k=p.c==='40,44,45'?.03:.16;for(const q of[-.7,.7])s.glow([p.x-4.55,p.h+.12,z+q],p.s*.75,[k*a*3,k*a*2.9,k*a*2.7],a);}
     if(r.s.nosT>0)L.push({p:[r.s.x-4.9,.5,2.5],c:[.5,1.2,3.4],r:8});
-    if(wet)this.rain(s,cam,v,r.t);R.render('main',w,h,{cam,items,E,wet,lights:L,spots:sp,sprites:s,refl:wet>0,focus:[x+3,0,-3],shR:18,K:74,dof:[D,5,11,.013]}); },
+    if(wet)this.rain(s,cam,v,r.t);R.render('main',w,h,{cam,items,E,wet,lights:L,spots:sp,sprites:s,refl:wet>0,focus:[x+3,0,-3],shR:18,dof:[D,5,11,.013]}); },
   // ---- landevejen, set bagfra. Alt bygges langs en lige linje (x frem, z til højre) og bøjes derefter efter vejens sving
   at:(S,x,l)=>roadAt(S,x,l),
   // bøjer et byggesæt efter vejen og vender planter og folk mod kameraet
@@ -228,7 +228,7 @@ const World={
     const put=(car,x,lat,o={})=>{const f=this.at(S,x,lat),air=Math.max(0,(o.y??f.p[1])-f.p[1]),Q=CAR.push(items,car,[f.p[0],f.p[1]+air,f.p[2]],f.h+(o.yaw||0)+(o.rev?Math.PI:0),{slope:o.rev?-f.s:(o.pitch??f.s),rot:x/.32,head:lit?3:1.2,tail:o.brake?6:nat?2.4:1.4,squat:o.squat,roll:o.roll,steer:o.steer}),G=M4.trs(f.p,f.h,f.s),b=BODY[car.model];
       if(o.gh){const q=items[items.length-1];q.gh=o.gh;q.cast=false;return f;}
       s.flat([f.p[0],f.p[1]+.05,f.p[2]],[G[0],G[1],G[2]],[G[8],G[9],G[10]],Q.mesh.L*.60/(1+air*.3),Q.mesh.W*.74/(1+air*.3),[0,0,0],.62/(1+air*.9));
-      const far=dz(x);if(far<170){const[q0,q1,q2]=o.rev?Q.mesh.lamps:Q.mesh.tails,bz=Math.max(.42,Math.abs(q2));for(const z of[-bz,bz]){const p=M4.point(Q.M,[q0,q1,z]);if(o.rev){gl(p,nat?.34:.22,nat?[1.7,1.5,1.1]:[1.0,.86,.6]);gl(p,nat?1.5:.6,nat?[.34,.29,.20]:wet?[.4,.33,.2]:[.16,.13,.08]);}else{const k=o.brake?1:0;gl(p,.15+k*.07,[(.30+k*1.5)*(lit?1.6:1),.02,.012]);if(k||lit)gl(p,.5,[.16+k*.2,.010,.006]);}}}
+      const far=dz(x);if(far<170){const[q0,q1,q2]=o.rev?Q.mesh.lamps:Q.tails,bz=Math.max(.42,Math.abs(q2));for(const z of[-bz,bz]){const p=M4.point(Q.M,[q0,q1,z]);if(o.rev){gl(p,nat?.34:.22,nat?[1.7,1.5,1.1]:[1.0,.86,.6]);gl(p,nat?1.5:.6,nat?[.34,.29,.20]:wet?[.4,.33,.2]:[.16,.13,.08]);}else{const k=o.brake?1:0;gl(p,.15+k*.07,[(.30+k*1.5)*(lit?1.6:1),.02,.012]);if(k||lit)gl(p,.5,[.16+k*.2,.010,.006]);}}}
       if(o.cop)items[items.length-1].car.push({mesh:this.blink(car.model).mesh,m:Q.M});
       if(o.nos)for(const z of[-.42,.42])for(let i=0;i<4;i++)gl(M4.point(Q.M,[-Q.mesh.L/2-.1-i*.24,.30,z]),.22-i*.035,[.35,.75-i*.12,2.4-i*.35]);if(o.spot)sp.push(nat?this.beam(Q.M,Q.mesh,o.spot):this.spot(Q.M,Q.mesh,o.spot));f.M=Q.M;return f;};
     const lean=c=>clamp(c.lv/15,-1,1);
@@ -256,5 +256,5 @@ this.fxAt(q,p,r.t,d,nat);}
     // fartstriber langs kanten
     if(!calm&&r.vz>38){const k=Math.min(1,(r.vz-38)/34),q=rng(5);for(let i=0;i<26;i++){const u=((q()*70-r.t*me.v*(.9+q()*.2))%70+70)%70,sd=q()<.5?-1:1,z=sd*(5.6+q()*5),y0=.5+q()*4.5,a=this.at(S,me.x-4+u,z).p,b=this.at(S,me.x-2+u+me.v*.045,z).p;a[1]+=y0;b[1]+=y0;s.line(a,b,.012+u*.0004,[.10*k,.095*k,.08*k]);}}
     if(wet){const c=Math.cos(e0.h),q=Math.sin(e0.h);this.rain(s,cam,me.v,r.t,[c,0,q]);}
-    const fp=this.at(S,mx0+13,0).p;R.render('main',w,h,{cam,items,E:{...E,fogD:nat?E.fogD:wet?.0050:LD.day.fogD||.0022},wet,lights:L,spots:sp,sprites:s,focus:[fp[0],fp[1],fp[2]],shR:30,K:74,chase:1,dof:[D+14,24,62,.0095]});},
+    const fp=this.at(S,mx0+13,0).p;R.render('main',w,h,{cam,items,E:{...E,fogD:nat?E.fogD:wet?.0050:LD.day.fogD||.0022},wet,lights:L,spots:sp,sprites:s,focus:[fp[0],fp[1],fp[2]],shR:30,chase:1,dof:[D+14,24,62,.0095]});},
 };

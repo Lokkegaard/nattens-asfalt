@@ -291,10 +291,10 @@ const CAR={mesh:{},wheel:{},
   const wg=b.wing;
   if(wg){paint();slab(wg.p,-wg.w/2,wg.w/2);if(wg.pl)for(const s of[-1,1])slab(wg.pl,s*(wg.pz||wg.w/2)-.02,s*(wg.pz||wg.w/2)+.02);MT.T();const q=wg.p[2];if(wg.pl)m.box(X-q[0]-.004,q[1]-.012,0,.01,.014,.34);}
   const form=()=>{for(let i=0;i<m.v.length;i+=36){const p=[0,12,24].map(o=>{const k=i+o;m.v[k]=fitL(def(m.v[k],m.v[k+1],m.v[k+2]));return[m.v[k],m.v[k+1],m.v[k+2]];}),n=V3.norm(V3.cross(V3.sub(p[1],p[0]),V3.sub(p[2],p[0])));for(const o of[3,15,27])for(let j=0;j<3;j++)m.v[i+o+j]=n[j];}};form();
-  const mesh=m.smooth(30).build(),H0=b.s.find(q=>q[0]==='H'),hc=H0?core(H0[1],0)[0]:[lampD,f.y],tc=core(b.t,0)[0],zf=(f.z&&(f.z[0]||f.z))||b.W*.37;mesh.L=L;mesh.W=b.W;
+  const top10=TEGNING[key]&&TEGN.kant(m.v,L),mesh=m.smooth(30).build(),H0=b.s.find(q=>q[0]==='H'),hc=H0?core(H0[1],0)[0]:[lampD,f.y],tc=core(b.t,0)[0],zf=(f.z&&(f.z[0]||f.z))||b.W*.37;mesh.L=L;mesh.W=b.W;
   mesh.lamps=[fitL(X-hc[0]*.6),hc[1],zf];mesh.tails=[fitL(X-tc[0]-.03),tc[1],rr.z[0]||rr.z];
   // Synlig tuning. Trin 1-4 for hver del: M motor, T turbo, G gearkasse, D dæk, V vægttab, N nitro. Teksterne står i PARTS.ser i data.js
-  mesh.kit=([M,T,G,D,V,N],lys)=>{m.v=[];m.x=null;const ev=MODELS[key].ev;if(ev)T=0;const kul=()=>m.mat('#17191d',.28,1),strib=sort=>m.mat(lys&&!sort?'#1d2a3a':'#efe9d8',.5,.3),mx=Math.max,h1=ca-.07;let h0=.28;while(h0<h1-.5&&top(h0)<top(h1)-.15)h0+=.02;
+  mesh.kit=([M,T,G,D,V,N],lys)=>{m.v=[];m.x=null;const ev=MODELS[key].ev;if(ev)T=0;const kul=()=>m.mat('#17191d',.5,.2),strib=sort=>m.mat(lys&&!sort?'#1d2a3a':'#efe9d8',.5,.3),mx=Math.max,h1=ca-.07;let h0=.28;while(h0<h1-.5&&top(h0)<top(h1)-.15)h0+=.02;
     // punkt på hjelm, bagklap eller tag i afstanden z fra midten
     const dk=(d,z,o)=>{const r=ring(d);let j=4;while(j<6&&z<r[j+1][1])j++;const A=r[j],C=r[j+1],f=clamp((A[1]-z)/((A[1]-C[1])||1),0,1);return[X-d,A[0]+(C[0]-A[0])*f+o,z];},tg=(d,z,o)=>{const r=cr(d),A=r[4],C=r[5],E=r[6],y=z>C[1]?C[0]+(A[0]-C[0])*(z-C[1])/((A[1]-C[1])||1):E[0]+(C[0]-E[0])*z/(C[1]||1);return[X-d,y+o,z];};
     const felt=(f,d0,d1,z0,z1,o,nz=1)=>{const n=Math.ceil((d1-d0)/.05),Zf=(d,k)=>{const a=typeof z1==='function'?z1(d):z1;return z0+(a-z0)*k/nz;};for(let i=0;i<n;i++){const a=d0+(d1-d0)*i/n,c=d0+(d1-d0)*(i+1)/n;for(let k=0;k<nz;k++)both([f(a,Zf(a,k),o),f(a,Zf(a,k+1),o),f(c,Zf(c,k+1),o),f(c,Zf(c,k),o)]);}};
@@ -323,7 +323,7 @@ const CAR={mesh:{},wheel:{},
       else if(ce>L-.30){const y=H(cc)-.005;w=b.W*.64;p=[[cc-.06,y],[cc-.04,y+.04],[cc+.28+big*.05,y+.055+big*.03],[cc+.30+big*.05,y+.025+big*.03]];z=w/2;fod=[[cc+.02,y-.05],[cc+.02,y+.07],[cc+.33+big*.05,y+.085+big*.03],[cc+.33+big*.05,y-.03]];}
       else{const y=top(L-.25)+big*.06;w=b.W*(.80+big*.06);p=[[L-.46,y+.22],[L-.44,y+.25],[L-.10,y+.275],[L-.08,y+.245]];z=w/2;fod=[[L-.48,y+.15],[L-.48,y+.275],[L-.06,y+.30],[L-.06,y+.15]];black();const g=top(L-.28)-.03;for(const s of[-1,1])slab([[L-.36,g],[L-.36,y+.235],[L-.20,y+.245],[L-.20,g]],s*w*.30-.016,s*w*.30+.016);}
       big?kul():paint();slab(p,-w/2,w/2);big?paint():black();for(const s of[-1,1])slab(fod,s*z-.014,s*z+.014);}
-    form();return m.smooth(30).build();};
+    form();const net=m.smooth(30).build();if(top10)Object.assign(net,TEGN.tilpas(m.v,top10,TEGNING[key],b));return net;};
   // presenning over hele bilen. Den følger tag, hjelm og vinge, så man kan gætte bilen på formen
   mesh.presenning=()=>{m.v=[];m.x=null;m.mat('#6f7a55',.95,-11);const vy=d=>b.wing&&d>Math.min(...b.wing.p.map(q=>q[0]))-.05&&d<Math.max(...b.wing.p.map(q=>q[0]))+.05?Math.max(...b.wing.p.map(q=>q[1])):0,h0=d=>{const q=clamp(d,.02,L-.02);return Math.max(top(q),q>ca&&q<ce?H(q)+.02:0,vy(q));},hh=d=>{let s=0;for(let i=-4;i<=4;i++)s+=h0(d+i*.035);return s/9+.045;};
     const N=110,rg=i=>{const d=-.05+(L+.10)*i/N,q=clamp(d,.02,L-.02),h=hh(d),bw=hb(q)+bx(q)+.045,s=Math.min(top(q)+.02,h-.05),u=clamp((h-s-.06)/.25,0,1),c=bw*.90+(b.W/2*b.tw*.96-bw*.90)*u,f=.050*Math.sin(d*9.5)+.030*Math.sin(d*23+1);return[[h,0],[h-.004,c*.5],[h-.03,c*.9],[h-.06,c],[s-.02,bw],[.55,bw+.02+f*.4],[.20+.03*Math.sin(d*5+2),bw+.07+f]].map(([y,z])=>[X-d,y,z]);},E=(p,s)=>[p[0]+s*(.07+.02*Math.sin(p[2]*11)),.20,p[2]*1.02];
@@ -344,7 +344,31 @@ const CAR={mesh:{},wheel:{},
   met();m.lathe([0,0,.12],[0,0,1],[[0,.19],[.13,.16],[.155,.09],[.155,0]],16);return this.wheel[id]=m.smooth(35).build();},
  // tilføjer bil og hjul til scenen. o: rot, steer, tail, head, squat, roll
  push(list,car,p,yaw=0,o={}){const items=[];const b=BODY[car.model],D=car.up?.daek||0,mesh=this.get(car.model),kit=this.kit(car),paint=lin(car.paint||COLORS[car.color]),rq=M4.trs(p,yaw,o.slope||0,0),M=M4.mul(rq,M4.trs([0,.02-D*.011,0],0,o.squat||0,o.roll||0)),dirt=car.stoev||car.lade&&!car.lade.trin.vask?1.8:clamp((85-(car.bodyc??100))/85,0,.8);
-  items.push({mesh,m:M,paint,tail:o.tail??1.2,head:o.head??6,dirt,cast:true});if(kit)items.push({mesh:kit,m:M,paint,dirt:dirt*.6,cast:true});const w=this.wheelMesh(car.model,D),X=b.L/2;
+  items.push({mesh,m:M,paint,tail:o.tail??1.2,head:o.head??6,dirt,cast:true});if(kit)items.push({mesh:kit,m:M,paint,dirt:dirt*.6,cast:true,paa:true});const w=this.wheelMesh(car.model,D),X=b.L/2;
   for(const[d,f]of[[b.fo,1],[b.fo+b.wb,0]])for(const s of[-1,1]){const y=(s>0?0:Math.PI)+(f?(o.steer||0):0),r=(o.rot||0)*(s>0?-1:1);items.push({mesh:w,m:M4.mul(rq,M4.mul(M4.trs([X-d,b.R,s*(b.W/2-.125+(D>2?.032:D?.012:0))],y),M4.trs([0,0,0],0,r,0,b.R))),cast:true});}
-  list.push({car:items,p:M4.point(rq,[0,.72,0])});return{M,mesh};},
+  list.push({car:items,p:M4.point(rq,[0,.72,0]),art:TEGN.klar[car.model]&&{k:car.model,m:M4.mul(rq,M4.trs([0,0,0],0,o.squat||0,o.roll||0)),rq,paint,tail:o.tail??1.2,head:o.head??6,dirt,D,kit,mesh,rot:o.rot||0}});return{M,mesh,tails:TEGN.klar[car.model]?[-b.L/2+.3,TEGNING[car.model].r.l[1],TEGNING[car.model].r.l[0]]:mesh.tails};},
 };
+// biler, der er tegnet som billede (js/tegninger.js). Ses bilen lige fra siden eller bagfra, vises tegningen. Ellers vises 3D-bilen
+const TEGN={klar:{},
+ // henter billederne ind. Spillet starter først bagefter, så der ikke skiftes undervejs
+ async hent(){const gl=R.gl;await Promise.all(Object.entries(TEGNING).map(async([k,T])=>{try{const K={};for(const v of['s','r']){const i=new Image();i.src=T[v].d;await i.decode();const x=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,x);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,i);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.generateMipmap(gl.TEXTURE_2D);for(const[a,b]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b);K[v]={x,net:this.net(k,v,T[v])};}this.klar[k]=K;}catch(e){console.warn('tegning mangler',k,e);}}));},
+ // et fladt billede i bilens egne mål. Tredje farvetal fortæller, om rødt skal lyse som baglygte
+ net(k,v,T){const b=BODY[k],[x0,y0,x1,y1]=T.r,ud=[],N=v==='s'?[0,.42,.907]:[-.907,.42,0],z=b.W/2,u=x=>(x-x0)/(x1-x0),t=y=>1-(y-y0)/(y1-y0),p=(x,y,l,ro=.1)=>ud.push(...(v==='s'?[x,y,z]:[-b.L/2+.35,y,x]),...N,u(x),t(y),l,ro,5,0),fl=(a,c,l)=>{for(const[x,y]of[[a,y0],[c,y0],[c,y1],[a,y0],[c,y1],[a,y1]])p(x,y,l);};
+  if(v==='r'){fl(x0,x1,1);return{krop:R.mesh(ud)};}
+  const s=x0+.42;fl(x0,s,1);fl(s,x1,0);const krop=R.mesh(ud),[hb,hf,hy,r]=T.h,hjul=[hb,hf].map(h=>{ud.length=0;const q=r*.76,n=40;for(let i=0;i<n;i++){const P=a=>[Math.cos(a/n*6.28319)*q,Math.sin(a/n*6.28319)*q],[A,B]=[P(i),P(i+1)];for(const[x,y]of[[0,0],A,B])ud.push(x,y,0,...N,u(h+x),t(hy+y),0,.9,5,0);}return{m:R.mesh(ud),p:[h,hy,z+.004]};});return{krop,hjul};},
+ // tuningdele til billedet fra siden: kun den nære halvdel, og de følger billedets taglinje i stedet for 3D-bilens
+ kant(v,L){const n=Math.ceil(L*10)+1,t=Array(n).fill(0);for(let i=0;i<v.length;i+=12){const q=Math.round((v[i]+L/2)*10);if(q>=0&&q<n)t[q]=Math.max(t[q],v[i+1]);}return t;},
+ tilpas(v,a,Q,b){const T=Q.s,t=T.t,X=b.L/2,n=Math.min(a.length,t.length),ud=[],A=[-X,X-b.fo-b.wb,X-b.fo,X],C=[T.r[0]+.007,T.h[0],T.h[1],T.r[2]-.007],mx=x=>{let i=x<A[1]?0:x<A[2]?1:2;return C[i]+(C[i+1]-C[i])*(x-A[i])/(A[i+1]-A[i]);};
+  const ved=(q,x)=>{const k=clamp((x+X)*10,0,n-1.001),j=Math.floor(k);return q[j]+(q[j+1]-q[j])*(k-j);},glat=Array.from({length:n},(_,i)=>{let s=0,k=0;for(let j=Math.max(0,i-2);j<=Math.min(n-1,i+2);j++){const y=ved(t,mx(j/10-X));if(a[j]&&y>.3){s+=clamp(y-a[j],-.14,.14);k++;}}return k?s/k:0;});
+  for(let i=0;i<v.length;i+=36){if((v[i+2]+v[i+14]+v[i+26])/3<-.01)continue;for(let o=i;o<i+36;o+=12){const w=[...v.slice(o,o+12)],q=clamp((w[1]/(ved(a,w[0])||1)-.45)/.35,0,1);w[1]+=ved(glat,w[0])*q+(T.h[2]-b.R)*(1-q);w[0]=mx(w[0]);ud.push(...w);}}
+  // en hækvinge uden fod sænkes, til den hviler på bilen
+  let fri=9,fod=false;const vinge=[];for(let i=0;i<ud.length;i+=36){const p=[0,12,24].map(o=>[ud[i+o],ud[i+o+1]]);if(Math.max(...p.map(q=>q[0]))>C[0]+.75)continue;const g=p.map(([x,y])=>y-ved(t,x)),lo=Math.min(...g),hi=Math.max(...g);if(lo>.02){vinge.push(i);fri=Math.min(fri,lo);}else if(hi>.10)fod=true;}
+  const ned=vinge.length&&!fod?fri+.04:0;for(const i of vinge)for(const o of[1,13,25])ud[i+o]-=ned;
+  // bagfra: kun det, der sidder på hækken. Samme vinge, og ingen ekstra rør på biler, der er tegnet med fire
+  const bag=[],fire=b===BODY.p911||b===BODY.gtr||b===BODY.c8;for(let i=0;i<v.length;i+=36){const w=v.slice(i,i+36);if(Math.max(w[0],w[12],w[24])>-X+.62&&w[1]>.5||w[0]>0)continue;if(fire&&w[0]<-X+.5&&w[1]<.45&&(Math.abs(w[10]-4)<.3||w[9]>.94))continue;if(w[0]<-X+.75&&Math.min(w[1],w[13],w[25])>ved(a,w[0])+.01)for(const o of[1,13,25])w[o]-=ned+(b===BODY.supra?.17:0);bag.push(...w);}
+  return{side:R.mesh(ud),bag:R.mesh(bag)};},
+ lag(a,d,bag){const K=this.klar[a.k],F=a.rq,l=Math.hypot(d[0],d[2])||1,f=(F[0]*d[0]+F[2]*d[2])/l,fl=Math.hypot(F[0],F[2])||1,q=f/fl,it={paint:a.paint,tail:a.tail,head:a.head,dirt:a.dirt};
+  if(bag){if(q<=.80)return null;const g=-d[1]/l-.21,m=M4.mul(a.m,new Float32Array([1,-g,0,0,0,1,0,0,0,0,1,0,0,-g*(BODY[a.k].L/2-.35),0,1]));return{tex:K.r.x,dele:[{...it,mesh:K.r.net.krop,m:a.m}],bund:a.kit&&{...it,mesh:a.mesh,m},kit:a.kit?.bag&&{...it,mesh:a.kit.bag,m}};}
+  if(Math.abs(q)>.22)return null;const s=-(F[8]*d[0]+F[10]*d[2])<0?-1:1,S=new Float32Array([1,0,0,0,0,1,0,0,0,0,s,0,0,0,0,1]),m=M4.mul(a.m,S),c=a.D>3?[.95,.60,.17]:a.D>1?[1.25,1.2,1.1]:[.68,.69,.71];
+  const g=-d[1]/l*.8,kit=a.kit?.side&&{...it,mesh:a.kit.side,m:M4.mul(m,new Float32Array([1,0,0,0,0,1,0,0,0,g,1,0,0,-g*BODY[a.k].W/2,0,1]))};
+  return{tex:K.s.x,kit,dele:[{...it,mesh:K.s.net.krop,m},...K.s.net.hjul.map(h=>({...it,paint:c,mesh:h.m,m:M4.mul(m,M4.trs(h.p,0,-a.rot,0))}))]};}};

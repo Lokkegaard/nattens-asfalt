@@ -96,13 +96,13 @@ Object.assign(World,{dugT:-1e9,
   lade(T,t,W,H,side){this.drej();const[w,h]=this.size(W,H),narrow=W<=860&&!(H<=520&&W>H),items=[{mesh:this.ladeMesh(),m:ID,cast:true}],s=this.spr;s.n=0;
     const hh=narrow?Math.max(2.75*H/W,5):Math.max(2.6,3.15*H/(W-side)),D=hh/Math.tan(.2),cam=this.side([0,1.0,0],D,.24,.4);cam.ox=side/W;cam.oy=narrow?-.46:.10;s.cam(cam.e,cam.t);
     const car={model:T.model,color:T.color,up:{},bodyc:12,stoev:1},k=T.gaet?clamp((performance.now()-this.dugT)/1500,0,1):0,q=k*k*(3-2*k);
-    const{M,mesh}=CAR.push(items,car,[0,0,.2],this.orbit,{head:.05,tail:.03});this.shadowBlob(s,M,mesh);const G=items.at(-1).car;if(!k)G.shift(); // under presenningen ses kun hjulene
+    const{M,mesh}=CAR.push(items,car,[0,0,.2],this.orbit,{head:.05,tail:.03});this.shadowBlob(s,M,mesh);const G=items.at(-1).car;if(!k){G.shift();items.at(-1).art=null;} // under presenningen ses kun hjulene
     const L=mesh.L/2,sx=1-.80*q,sy=1-.72*clamp((k-.45)/.55,0,1)**2,tx=-(L+.02)*(1-sx)-q*.55,A=new Float32Array(16);A[0]=sx;A[5]=sy;A[10]=1-.12*q;A[15]=1;A[12]=tx;A[13]=Math.sin(Math.PI*k)*.35;const P=M4.mul(M,A);
     k<1?G.push({mesh:mesh.dug??=mesh.presenning(),m:P,cast:true}):items.push({car:[{mesh:mesh.dug??=mesh.presenning(),m:P,cast:true}],p:M4.point(P,[0,.72,0])});
     const p=[-2.6,3.16,-2.55];s.glow(p,1.7,[.55,.32,.11]);s.glow(p,.4,[1.5,.9,.34]);
     // lysstriber gennem sprækkerne og støv i luften. Der hvirvles mere op, når presenningen ryger af
     const r=rng(8);for(let i=0;i<9;i++){const x=-7+i*1.75+r()*.5,y=2.4+r()*1.6,a=.022+.012*Math.sin(t*.4+i*2);s.line([x,y,-4],[x+1.5,.1,.6+r()],.10+r()*.10,[a*1.5,a*.95,a*.5]);}
     const n=26+(k>0&&k<1?60:T.gaet?14:0);for(let i=0;i<n;i++){const p=[r()*11-5.5+Math.sin(t*.2+i)*.5,.2+((r()*3.6+t*.05*(1+i%3))%3.6),r()*5-2.2];s.glow(p,.035,[.50,.36,.19]);}
-    R.render('main',w,h,{cam,items,E:LADELYS,lights:[{p:[-2.6,3.1,-2.2],c:[3.2,1.9,.85],r:9},{p:[5.8,2.2,-3.4],c:[2.4,1.3,.75],r:8},{p:[0,3.6,4.4],c:[.85,.70,.55],r:12}],sprites:s,focus:[0,1,0],shR:9,K:140,dof:[D,3.4,9,.010]});},
+    R.render('main',w,h,{cam,items,E:LADELYS,lights:[{p:[-2.6,3.1,-2.2],c:[3.2,1.9,.85],r:9},{p:[5.8,2.2,-3.4],c:[2.4,1.3,.75],r:8},{p:[0,3.6,4.4],c:[.85,.70,.55],r:12}],sprites:s,focus:[0,1,0],shR:9,dof:[D,3.4,9,.010]});},
 });
 const LADELYS={...STUDIO,studio:0,zen:[.06,.06,.09],hor:[.20,.13,.09],key:[.72,.50,.34],keyD:[.55,.8,-.1],amb:[.13,.12,.15]};

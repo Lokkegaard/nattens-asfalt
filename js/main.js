@@ -172,4 +172,4 @@ function frame(t){const d=Math.min(.1,(t-last)/1000||0);last=t;
   Pad.poll(d);
   if(race){if(Styr.hold())acc=0;else{acc+=d;while(acc>=1/120){tick(1/120);acc-=1/120;}if(race)Styr.foel(race);}if(race){tune(d);size();race.draw(W,H);hud();if(klar)$('#msg').textContent='Klar';}}else if(screen!=='market'&&screen!=='meet')drawIdle(t/1000);
   requestAnimationFrame(frame);}
-if(GL){show('title');requestAnimationFrame(frame);}else $('#ui').innerHTML='<div class="title"><h1>Nattens Asfalt</h1><p>Din browser mangler WebGL2, som spillet bruger til grafikken. Prøv en nyere Chrome, Safari eller Firefox.</p></div>';
+if(GL)TEGN.hent().then(()=>{show('title');requestAnimationFrame(frame);});else $('#ui').innerHTML='<div class="title"><h1>Nattens Asfalt</h1><p>Din browser mangler WebGL2, som spillet bruger til grafikken. Prøv en nyere Chrome, Safari eller Firefox.</p></div>';
