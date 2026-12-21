@@ -132,7 +132,8 @@ document.addEventListener('input',e=>{if(e.target.matches('[data-gear]')){my().g
 /* ---------- Prøvevisning: peg på en del i værkstedet, så ser du næste trin på bilen ---------- */
 let prove=null,koebt=-1e9; // koebt: tidspunkt for seneste køb. Den nye del får lov at stå lidt, før næste trin prøves
 // drejer bilen, så delen vender mod dig: for, bag eller side
-function drejTil(k,l){const f=.65,b=-.65;World.maal={motor:f,turbo:l===1||l===4?b:f,gear:l<3?b:0,daek:0,vaegt:l<3?f:b,nitro:l===3?f:0}[k];}
+function drejTil(k,l){const f=0,b=-1.5708; // fronten er ikke tegnet: dele foran vises fra siden, dele bagtil bagfra
+World.maal={motor:f,turbo:l===1||l===4?b:f,gear:l<3?b:0,daek:0,vaegt:l<3?f:b,nitro:l===3?f:0}[k];}
 function viser(e){const q=screen==='shop'&&!race?e.target.closest?.('[data-pv]'):null,k=q&&q.dataset.pv,c=G0&&my();if(k===prove||!c||performance.now()-koebt<2500)return;if(!k&&e.type==='focusin')return;prove=k||null;const l=(k&&c.up[k]||0)+1,p=$('#prv');if(k)drejTil(k,Math.min(4,l));if(p)p.textContent=k&&l<5?`Prøvevisning: ${PARTS[k].ser[l-1]}`:'';}
 for(const ev of['pointerover','pointerdown','focusin'])$('#ui').addEventListener(ev,viser);
 $('#ui').addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')viser({target:document.body});});

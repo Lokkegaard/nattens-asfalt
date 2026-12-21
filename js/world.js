@@ -72,10 +72,13 @@ const World={
     Props.barrel(w,2.6,0,-3.5);Props.barrel(w,3.4,0,-3.2,.85);Props.crate(w,4.6,0,-3.4,1);Props.crate(w,4.5,1,-3.45,.7,'#8a6a45');Props.crate(w,5.7,0,-3.3,.8);Props.tyres(w,7.8,-3.3,4);Props.tyres(w,-3.6,-3.5,5);Props.tyres(w,-3.0,-2.9,2);w.spr('busk1',8.8,0,-3.1,.8);
     for(const x of[-4.3,3.6]){w.mat('#2b2a2e',.6);w.box(x,3.35,Z+.5,.1,.1,.6);w.box(x,3.2,Z+.78,.36,.08,.36);w.mat([1,.66,.28],.5,0,6);w.box(x,2.92,Z+.78,.26,.44,.26);}Props.lights(w,[-8.5,4.7,Z+.5],[-.3,4.7,Z+.5],16,.5);Props.lights(w,[-.3,4.7,Z+.5],[9.5,4.7,Z+.5],18,.5);
     return this.gm=[w.build()]; },
+  // tegnede biler vises i garagen kun, som de er tegnet: fra siden, bagfra eller fra den anden side. Skifter visningen, vendes bilen som et kort
+  vis(car){const o=this.orbit;if(!car||!TEGN.klar[car.model])return{yaw:o};const P=Math.PI,n=((o%(2*P))+2*P)%(2*P),v=n<P/2?0:n<P*1.25?P:n<P*1.75?P*1.5:0;
+   if(v!==this.v0){this.v0=v;this.vT=performance.now();}const k=clamp((performance.now()-this.vT)/170,0,1),s=.08+.92*(1-(1-k)**3);return{yaw:v,sk:v===P*1.5?[1,s]:[s,1]};},
   drej(){if(this.maal!=null){let d=this.maal-this.orbit;d-=Math.round(d/6.2832)*6.2832;this.orbit+=d*.09;}},
   garage(car,t,W,H,side){this.drej(); const[w,h]=this.size(W,H),narrow=W<=860&&!(H<=520&&W>H),items=[{mesh:this.garageMesh()[0],m:ID,cast:true}],s=this.spr;s.n=0;
     const hh=narrow?Math.max(2.75*H/W,5):Math.max(2.6,3.15*H/(W-side)),D=hh/Math.tan(.2),cam=this.side([0,1.0,0],D,.27,.4);cam.ox=side/W;cam.oy=narrow?-.46:.10;s.cam(cam.e,cam.t);
-    if(car){const{M,mesh}=CAR.push(items,car,[0,0,.2],this.orbit,{head:.12,tail:.10,steer:.0});this.shadowBlob(s,M,mesh);}for(const x of[-4.3,3.6]){s.glow([x,2.95,-3.3],1.5,[.55,.30,.10]);s.glow([x,2.95,-3.3],.4,[1.4,.8,.3]);}
+    if(car){const V=this.vis(car),{M,mesh}=CAR.push(items,car,[0,0,.2],V.yaw,{head:.12,tail:.10,steer:.0,sk:V.sk});this.shadowBlob(s,M,mesh);}for(const x of[-4.3,3.6]){s.glow([x,2.95,-3.3],1.5,[.55,.30,.10]);s.glow([x,2.95,-3.3],.4,[1.4,.8,.3]);}
     const r=rng(8);for(let i=0;i<26;i++){const p=[r()*13-6.5+Math.sin(t*.2+i)*.5,.3+((r()*4+t*.06*(1+i%3))%4),r()*5-2];s.glow(p,.035,[.5,.34,.16]);}
     R.render('main',w,h,{cam,items,E:STUDIO,lights:[{p:[-4.3,2.9,-2.9],c:[2.7,1.6,.75],r:9},{p:[3.6,2.9,-2.9],c:[2.7,1.6,.75],r:9},{p:[0,3.6,4],c:[.8,.68,.55],r:12}],sprites:s,focus:[0,1,0],shR:9,dof:[D,3.4,9,.010]}); },
   thumb(car,ctx){ const k=car.model+car.color+JSON.stringify(car.up)+(car.bodyc<70);let c=this.thumbs[k];if(!c){const items=[],s=this.spr,w=640,h=270;s.n=0;const m=this.tf||(this.tf=(()=>{const b=new MB(),r=rng(3);b.mat('#8d857a',.9,-5);b.quad([-9,0,8],[9,0,8],[9,0,-1.6],[-9,0,-1.6]);b.mat('#4d7d3d',.9,-4);b.quad([-9,0,-1.6],[9,0,-1.6],[9,0,-9],[-9,0,-9]);b.mat('#8f8272',.95,-10);b.box(0,.35,-2.1,18,.7,.5);for(let i=0;i<14;i++)b.spr(pickR(['rose','busk0','hvid','busk1','gul','lyng'],r),-5.5+i*.85,.0,-2.7-r()*.6,1.1+r()*.4);return b.build();})());items.push({mesh:m,m:ID,cast:true});
