@@ -125,7 +125,10 @@ const World={
   // lygteskær. o.day dæmper det i dagslys, hvor lygter knap kan ses
   carFx(car,M,mesh,s,o={}){const[lx,ly,lz]=mesh.lamps,[tx,ty,tz]=mesh.tails,k=o.day?.35:1;if(o.head!==0){const p=M4.point(M,[lx+.03,ly,lz]);s.glow(p,.17,[1.3*k,1.12*k,.80*k]);s.glow(p,.46,[.26*k,.21*k,.13*k]);if(!o.day)for(let i=0;i<5;i++){const q=M4.point(M,[lx+.5+i*.55,ly-.03-i*.05,lz]);s.glow(q,.22+i*.13,[.050*(1-i*.17),.042*(1-i*.17),.028*(1-i*.17)]);}}
     const b=o.brake?1:0,p=M4.point(M,[tx,ty,tz]);s.glow(p,.20+b*.08,[(.55+b*1.5)*(o.day&&!b?.3:1),.03,.015]);if(!o.day||b)s.glow(p,.55+b*.3,[.14+b*.22,.010,.006]);
-    if(o.nos)for(let i=0;i<4;i++)s.glow(M4.point(M,[-mesh.L/2-.15-i*.22,.26,lz*.8]),.20-i*.035,[.35,.75-i*.12,2.2-i*.35]);},
+    if(o.nos)this.nitro(car,M,(p,z,c)=>s.glow(p,z,c),lz*.8);},
+  // nitro ud af de tegnede rør. Elbilerne har ingen rør: de får en blå gløde langs bunden
+  nitro(car,M,gl,z0){const P=TEGN.punkt(car.model),f=Math.sin(performance.now()*.05)*.03;if(P.el){const[h0,h1]=P.hjul;for(let i=0;i<4;i++){const x=h0+(h1-h0)*i/3;for(const z of[-.55,0,.55])gl(M4.point(M,[x,.03,z]),.55+f*2,[.03,.16,.62]);}return;}
+   for(const[q,y]of P.ror)for(let i=0;i<4;i++)gl(M4.point(M,[P.bag-.1-i*.24,y,z0??q]),.22-i*.035+f,[.35,.75-i*.12,2.4-i*.35]);},
   shadowBlob(s,M,mesh,up=.014){const p=M4.point(M,[0,-.02+up,0]);s.flat(p,[M[0],M[1],M[2]],[M[8],M[9],M[10]],mesh.L*.62,mesh.W*.78,[0,0,0],.55);},
   spot(M,mesh,i=1){const p=M4.point(M,[mesh.lamps[0]+.1,mesh.lamps[1]+.1,0]),e=M4.point(M,[mesh.lamps[0]+8,-.35,0]);return{p,d:V3.norm(V3.sub(e,p)),c:V3.mul(HL,4.2),i};},
   // langt lys på landevejen om natten
@@ -142,7 +145,9 @@ const World={
     const acc=(S,on)=>on&&S.shift<=0?.022:0;r.sq=r.sq||[0,0];r.sq[0]+=((r.finished?-.025:acc(r.s,r.phase==='race'&&!r.s.blown))-r.sq[0])*.12;r.sq[1]+=((r.rtime!=null?-.025:acc(r.r,r.r.v>0))-r.sq[1])*.12;
     const idle=r.phase==='ready'?Math.sin(r.t*70)*.0016*r.rev:0;
     put(r.o.rival.car,r.r,-2.5,1,{squat:r.sq[1],brake:r.rtime!=null,tail:r.rtime!=null?6:1.3,nos:r.r.nosT>0});put(r.o.me,r.s,2.5,0,{squat:r.sq[0]+idle,brake:r.finished,tail:r.finished?6:1.3,nos:r.s.nosT>0});
-    for(const p of r.parts){const z=p.lane?-2.5:2.5,a=p.l*.11,k=p.c==='40,44,45'?.03:.16;for(const q of[-.7,.7])s.glow([p.x-4.55,p.h+.12,z+q],p.s*.75,[k*a*3,k*a*2.9,k*a*2.7],a);}
+    // røgen kommer fra det tegnede baghjul. Delene huskes fra bilens front, så de bliver liggende, hvor de blev sparket op
+    const bh=c=>-.8-.35-BODY[c.model].L/2+TEGN.punkt(c.model).hjul[0];
+    for(const p of r.parts){const z=p.lane?-2.5:2.5,a=p.l*.11,k=p.c==='40,44,45'?.03:.16,c=p.lane?r.o.rival.car:r.o.me,X=p.c==='40,44,45'?p.x-4.55:p.x+bh(c);for(const q of[-.7,.7])s.glow([X,p.h+.12,z+q],p.s*.75,[k*a*3,k*a*2.9,k*a*2.7],a);}
     if(r.s.nosT>0)L.push({p:[r.s.x-4.9,.5,2.5],c:[.5,1.2,3.4],r:8});
     if(wet)this.rain(s,cam,v,r.t);R.render('main',w,h,{cam,items,E,wet,lights:L,spots:sp,sprites:s,refl:wet>0,focus:[x+3,0,-3],shR:18,dof:[D,5,11,.013]}); },
   // ---- landevejen, set bagfra. Alt bygges langs en lige linje (x frem, z til højre) og bøjes derefter efter vejens sving
@@ -228,24 +233,27 @@ const World={
     // lys på bilerne rykkes lidt mod kameraet, så det ligger oven på billedet af bilen
     const pull=(p,z=3.2)=>{const d=V3.sub(e,p),l=Math.hypot(...d),k=Math.min(z,l*.6)/l;return[V3.add(p,V3.mul(d,k)),1-k];},gl=(p,z,c,a)=>{const[q,k]=pull(p);s.glow(q,z*k,c,a);};
     const sp=[],dz=x=>x-(mx0-D),see=x=>dz(x)>12&&dz(x)<480,cars=[];
-    const put=(car,x,lat,o={})=>{const f=this.at(S,x,lat),air=Math.max(0,(o.y??f.p[1])-f.p[1]),Q=CAR.push(items,car,[f.p[0],f.p[1]+air,f.p[2]],f.h+(o.yaw||0)+(o.rev?Math.PI:0),{slope:o.rev?-f.s:(o.pitch??f.s),rot:x/.32,head:lit?3:1.2,tail:o.brake?6:nat?2.4:1.4,squat:o.squat,roll:o.roll,steer:o.steer}),G=M4.trs(f.p,f.h,f.s),b=BODY[car.model];
+    // tegnede biler er kort: de vender altid den tegnede side, der ligger nærmest, lige mod kameraet. Hældning og spin sker i skærmens plan
+    const kort=(car,f,o)=>{const P=Math.PI,hd=f.h+(o.yaw||0)+(o.rev?P:0),K=TEGN.klar[car.model];if(!K)return null;const vy=Math.atan2(f.p[2]-e[2],f.p[0]-e[0]);let d=hd-vy;d-=Math.round(d/(2*P))*2*P;
+      const v=Math.abs(d)<P/4?0:Math.abs(d)>P*.75?(K.f?P:null):d>0?P/2:-P/2;if(v==null)return null;const t=o.tilt||0;return{yaw:vy+v,slope:v===0||v===P?0:(v>0?-t:t),roll:v===0?t:v===P?-t:0};};
+    const put=(car,x,lat,o={})=>{const f=this.at(S,x,lat),air=Math.max(0,(o.y??f.p[1])-f.p[1]),C=kort(car,f,o),Q=CAR.push(items,car,[f.p[0],f.p[1]+air,f.p[2]],C?C.yaw:f.h+(o.yaw||0)+(o.rev?Math.PI:0),C?{slope:C.slope,roll:C.roll,rot:x/.32,head:lit?3:1.2,tail:o.brake?6:nat?2.4:1.4,kort:1}:{slope:o.rev?-f.s:(o.pitch??f.s),rot:x/.32,head:lit?3:1.2,tail:o.brake?6:nat?2.4:1.4,squat:o.squat,roll:o.roll,steer:o.steer}),G=M4.trs(f.p,f.h,f.s),b=BODY[car.model];
       if(o.gh){const q=items[items.length-1];q.gh=o.gh;q.cast=false;return f;}
       s.flat([f.p[0],f.p[1]+.05,f.p[2]],[G[0],G[1],G[2]],[G[8],G[9],G[10]],Q.mesh.L*.60/(1+air*.3),Q.mesh.W*.74/(1+air*.3),[0,0,0],.62/(1+air*.9));
       const far=dz(x);if(far<170){const[q0,q1,q2]=o.rev?Q.mesh.lamps:Q.tails,bz=Math.max(.42,Math.abs(q2));for(const z of[-bz,bz]){const p=M4.point(Q.M,[q0,q1,z]);if(o.rev){gl(p,nat?.34:.22,nat?[1.7,1.5,1.1]:[1.0,.86,.6]);gl(p,nat?1.5:.6,nat?[.34,.29,.20]:wet?[.4,.33,.2]:[.16,.13,.08]);}else{const k=o.brake?1:0;gl(p,.15+k*.07,[(.30+k*1.5)*(lit?1.6:1),.02,.012]);if(k||lit)gl(p,.5,[.16+k*.2,.010,.006]);}}}
       if(o.cop)items[items.length-1].car.push({mesh:this.blink(car.model).mesh,m:Q.M});
-      if(o.nos)for(const z of[-.42,.42])for(let i=0;i<4;i++)gl(M4.point(Q.M,[-Q.mesh.L/2-.1-i*.24,.30,z]),.22-i*.035,[.35,.75-i*.12,2.4-i*.35]);if(o.spot)sp.push(nat?this.beam(Q.M,Q.mesh,o.spot):this.spot(Q.M,Q.mesh,o.spot));f.M=Q.M;return f;};
+      if(o.nos)this.nitro(car,Q.M,gl);if(o.spot)sp.push(nat?this.beam(Q.M,Q.mesh,o.spot):this.spot(Q.M,Q.mesh,o.spot));f.M=Q.M;return f;};
     const lean=c=>clamp(c.lv/15,-1,1);
-    put(r.o.me,me.x,me.lat,{y:me.y,pitch:me.pitch,yaw:lean(me)*.17,roll:lean(me)*.05,steer:lean(me)*.3,squat:me.air?0:r.braking?-.03:.012,brake:r.braking,nos:me.nosT>0,spot:nat?2.3:wet?1.3:.2});
-    if(see(r.r.x))put(r.o.rival.car,r.r.x,r.r.lat,{y:r.r.y,pitch:r.r.pitch,yaw:lean(r.r)*.17,roll:lean(r.r)*.05,nos:r.r.nosT>0,spot:nat?1.9:wet?1:.1,brake:r.r.brk});
+    put(r.o.me,me.x,me.lat,{y:me.y,pitch:me.pitch,yaw:lean(me)*.17,roll:lean(me)*.05,tilt:lean(me)*.07,steer:lean(me)*.3,squat:me.air?0:r.braking?-.03:.012,brake:r.braking,nos:me.nosT>0,spot:nat?2.3:wet?1.3:.2});
+    if(see(r.r.x))put(r.o.rival.car,r.r.x,r.r.lat,{y:r.r.y,pitch:r.r.pitch,yaw:lean(r.r)*.17,roll:lean(r.r)*.05,tilt:lean(r.r)*.07,nos:r.r.nosT>0,spot:nat?1.9:wet?1:.1,brake:r.r.brk});
     // spøgelsesbilen bliver svagere, når du kører inde i den eller lige bag den
-    if(r.gh&&see(r.gh.x)&&r.gh.ude<1){const g=r.gh,n=1-clamp((Math.abs(g.x-me.x)-2)/9,0,1),i=n*clamp(1.6-Math.abs(g.lat-me.lat)/2.2,0,1);put(g.car,g.x,g.lat,{y:yAt(S,g.x)+g.h,yaw:lean(g)*.17,roll:lean(g)*.05,gh:(.62-.40*i)*(1-g.ude)});}
+    if(r.gh&&see(r.gh.x)&&r.gh.ude<1){const g=r.gh,n=1-clamp((Math.abs(g.x-me.x)-2)/9,0,1),i=n*clamp(1.6-Math.abs(g.lat-me.lat)/2.2,0,1);put(g.car,g.x,g.lat,{y:yAt(S,g.x)+g.h,yaw:lean(g)*.17,roll:lean(g)*.05,tilt:lean(g)*.07,gh:(.62-.40*i)*(1-g.ude)});}
     // patruljevogne: i jagten følger de løbets politibil, ellers er det en Volvo
     const pv={model:r.cops?r.o.rival.car.model:'v240',up:r.cops?r.o.rival.car.up:{},bodyc:100,plain:1,paint:'#e6e7e2'},patr=(car,x,lat,o,ph=0)=>{const on=Math.floor(r.t*7+ph)%2,f=put(car,x,lat,{cop:1,...o}),B=this.blink(car.model);for(const q of[-.36,.36]){const a=(q>0)===!!on,b=M4.point(f.M,[B.x,B.y,q]),k=1+Math.min(1.6,Math.max(0,dz(x)-40)/110);gl(b,(a?1.0:.3)*k,a?[.35,.8,2.8]:[.1,.2,.6]);if(nat&&a)gl(b,3.2*k,[.03,.09,.34]);}};
     const P=(r.cops||[r.cop]).filter(p=>p&&(p.state===1||p.state===3)).sort((a,b)=>b.x-a.x);let bl=0;
-    for(const c of P){const ude=c.state===3,on=Math.floor(r.t*7+(c.ph??=P.length>1?Math.random()*2:0))%2;if(see(c.x))patr(pv,c.x,c.lat,{y:c.y,pitch:c.pitch,yaw:ude?c.side*2.7*(1-Math.exp(-c.fall*2.2)):lean(c)*.17,roll:lean(c)*.05,steer:lean(c)*.3,spot:ude||sp.length>2?0:nat?2:.6,brake:c.brk},c.ph);
+    for(const c of P){const ude=c.state===3,on=Math.floor(r.t*7+(c.ph??=P.length>1?Math.random()*2:0))%2;if(see(c.x))patr(pv,c.x,c.lat,{y:c.y,pitch:c.pitch,yaw:ude?c.side*2.7*(1-Math.exp(-c.fall*2.2)):lean(c)*.17,roll:lean(c)*.05,tilt:ude?c.side*.5*(1-Math.exp(-c.fall*2.2)):lean(c)*.07,steer:lean(c)*.3,spot:ude||sp.length>2?0:nat?2:.6,brake:c.brk},c.ph);
       // om natten fejer det blå lys hen over vejen og husene, også før man ser vognen
       if(!ude&&bl<2&&me.x-c.x<60){bl++;const p=this.at(S,c.x,c.lat),a=r.t*7.5+c.ph*3,n=nat?V3.add(p.p,[Math.cos(a)*5,3.2,Math.sin(a)*5]):[p.p[0],p.p[1]+2.4,p.p[2]];L.unshift({p:n,c:nat?(P.length>1?[.25,.75,3.9]:[.35,1.05,5.4]):on?[.4,1.1,6]:[.8,1.4,5],r:nat?42:26});}}
-    for(const q of r.tr)if(q.on&&see(q.x)&&items.filter(i=>i.car).length<11)put(q.car,q.x,q.lat,{rev:q.v0<0,yaw:q.hit?q.side*Math.min(1.1,q.fall*2.4):0,spot:lit&&q.v0<0&&sp.length<4?(nat?1.6:1):0,brake:q.hit||Math.abs(q.v)<Math.abs(q.v0)-2});
+    for(const q of r.tr)if(q.on&&see(q.x)&&items.filter(i=>i.car).length<11)put(q.car,q.x,q.lat,{rev:q.v0<0,yaw:q.hit?q.side*Math.min(1.1,q.fall*2.4):0,tilt:q.hit?q.side*Math.min(.45,q.fall*1.4):0,spot:lit&&q.v0<0&&sp.length<4?(nat?1.6:1):0,brake:q.hit||Math.abs(q.v)<Math.abs(q.v0)-2});
     const O=this.obMesh();for(const q of r.ob){if(!see(q.x)&&!(q.hit&&dz(q.x)>11))continue;if(q.type==='spaer'){if(dz(q.x)<330)patr({...pv},q.x+(q.hit?q.kick*.5*(1-Math.exp(-q.fall*2)):0),q.lat+(q.hit?q.side*2.6*(1-Math.exp(-q.fall*3)):0),{yaw:q.yaw+(q.hit?q.side*2.4*(1-Math.exp(-q.fall*2.5)):0)},q.lat);continue;}if(q.hit&&q.fall>1.4)continue;const f=this.at(S,q.x,q.lat);let M;if(q.hit){const k=q.fall,u=q.type==='container'?.25:1,g=this.at(S,q.x+q.kick*.8*k*u,q.lat+q.side*k*6*u);M=M4.mul(M4.trs([g.p[0],g.p[1]+Math.max(0,5.5*k-7*k*k)*u,g.p[2]],g.h+k*3*q.side*u),M4.trs([0,0,0],0,-k*5*u,k*3*u));}else M=M4.trs(f.p,f.h,f.s);items.push({mesh:O[q.type],m:M,cast:dz(q.x)<60});if(nat&&!q.hit){ // advarselslygter: gule, når man kan hoppe over, røde, når man skal uden om
         const c=q.lav?[1.5,.80,.10]:[1.7,.16,.06],k=1+Math.min(2.2,dz(q.x)/110);for(const z of[-1.1,1.1]){const p=M4.point(M,[-q.hl-.1,q.top+.14,z]);gl(p,.16*k,c);gl(p,.50*k,V3.mul(c,.20));}}
       if(!q.hit)s.flat([f.p[0],f.p[1]+.05,f.p[2]],[M[0],M[1],M[2]],[M[8],M[9],M[10]],q.hl*1.25,1.7,[0,0,0],.5);}
@@ -253,7 +261,7 @@ const World={
     for(const q of this.rm.fx){const d=dz(q.x);if(d<14||d>420)continue;const p=this.at(S,q.x,q.z).p;p[1]=q.y;
 this.fxAt(q,p,r.t,d,nat);}
     // støv ved landing og bremserøg
-    r.sm=r.sm||[];const puff=(x,l,a)=>{const p=this.at(S,x,l).p;p[1]+=.15;r.sm.push({p,l:a});};if(r.dust){for(let i=0;i<12;i++)puff(me.x+rnd(-2,0),me.lat+rnd(-1.1,1.1),.9);r.dust=0;}if(r.braking&&me.v>12)for(const q of[-.8,.8])puff(me.x-1.6,me.lat+q,.5);for(const q of r.sm){q.l-=.03;q.p[1]+=.014;const a=Math.max(0,q.l)*.14;gl(q.p,.35+(1-q.l)*1.0,[a*.6,a*.58,a*.54],a);}r.sm=r.sm.filter(q=>q.l>0);
+    r.sm=r.sm||[];const puff=(x,l,a)=>{const p=this.at(S,x,l).p;p[1]+=.15;r.sm.push({p,l:a});};if(r.dust){for(let i=0;i<12;i++)puff(me.x+rnd(-2,0),me.lat+rnd(-1.1,1.1),.9);r.dust=0;}if(r.braking&&me.v>12)for(const q of[-.8,.8])puff(me.x+TEGN.punkt(r.o.me.model).hjul[0],me.lat+q,.5);for(const q of r.sm){q.l-=.03;q.p[1]+=.014;const a=Math.max(0,q.l)*.14;gl(q.p,.35+(1-q.l)*1.0,[a*.6,a*.58,a*.54],a);}r.sm=r.sm.filter(q=>q.l>0);
     if(S.rail&&dz(S.rail)<420)this.tog(r,items,gl,L,nat);
     if(me.nosT>0){const p=this.at(S,me.x-2.8,me.lat).p;L.unshift({p:[p[0],p[1]+.6,p[2]],c:[.5,1.2,3.4],r:9});}
     // fartstriber langs kanten
