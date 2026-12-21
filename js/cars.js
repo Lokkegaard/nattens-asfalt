@@ -364,8 +364,8 @@ const TEGN={klar:{},
   // en hækvinge uden fod sænkes, til den hviler på bilen
   let fri=9,fod=false;const vinge=[];for(let i=0;i<ud.length;i+=36){const p=[0,12,24].map(o=>[ud[i+o],ud[i+o+1]]);if(Math.max(...p.map(q=>q[0]))>C[0]+.75)continue;const g=p.map(([x,y])=>y-ved(t,x)),lo=Math.min(...g),hi=Math.max(...g);if(lo>.02){vinge.push(i);fri=Math.min(fri,lo);}else if(hi>.10)fod=true;}
   const ned=vinge.length&&!fod?fri+.04:0;for(const i of vinge)for(const o of[1,13,25])ud[i+o]-=ned;
-  // bagfra: kun det, der sidder på hækken. Samme vinge, og ingen ekstra rør på biler, der er tegnet med fire
-  const bag=[],fire=b===BODY.p911||b===BODY.gtr||b===BODY.c8;for(let i=0;i<v.length;i+=36){const w=v.slice(i,i+36);if(Math.max(w[0],w[12],w[24])>-X+.62&&w[1]>.5||w[0]>0)continue;if(fire&&w[0]<-X+.5&&w[1]<.45&&(Math.abs(w[10]-4)<.3||w[9]>.94))continue;if(w[0]<-X+.75&&Math.min(w[1],w[13],w[25])>ved(a,w[0])+.01)for(const o of[1,13,25])w[o]-=ned+(b===BODY.supra?.17:0);bag.push(...w);}
+  // bagfra: kun det, der sidder på hækken, i bagfra-tegningens højde. Samme vinge, og ingen ekstra rør på biler, der er tegnet med fire
+  const bag=[],fire=b===BODY.p911||b===BODY.gtr||b===BODY.c8,kr=Math.min(1,Q.r.r[3]/Math.max(...t));for(let i=0;i<v.length;i+=36){const w=v.slice(i,i+36);if(Math.max(w[0],w[12],w[24])>-X+.62&&w[1]>.5||w[0]>0)continue;if(fire&&w[0]<-X+.5&&w[1]<.45&&(Math.abs(w[10]-4)<.3||w[9]>.94))continue;if(w[0]<-X+.75&&Math.min(w[1],w[13],w[25])>ved(a,w[0])+.01)for(const o of[1,13,25])w[o]-=ned+(b===BODY.supra?.17:0);for(const o of[1,13,25])w[o]*=kr;bag.push(...w);}
   return{side:R.mesh(ud),bag:R.mesh(bag)};},
  lag(a,d,bag){const K=this.klar[a.k],F=a.rq,l=Math.hypot(d[0],d[2])||1,f=(F[0]*d[0]+F[2]*d[2])/l,fl=Math.hypot(F[0],F[2])||1,q=f/fl,it={paint:a.paint,tail:a.tail,head:a.head,dirt:a.dirt};
   if(bag){if(q<=.80)return null;const g=-d[1]/l-.21,m=M4.mul(a.m,new Float32Array([1,-g,0,0,0,1,0,0,0,0,1,0,0,-g*(BODY[a.k].L/2-.35),0,1]));return{tex:K.r.x,dele:[{...it,mesh:K.r.net.krop,m:a.m}],bund:a.kit&&{...it,mesh:a.mesh,m},kit:a.kit?.bag&&{...it,mesh:a.kit.bag,m}};}

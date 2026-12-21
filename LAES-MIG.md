@@ -79,7 +79,7 @@ De fleste landevejsløb køres i mørke, resten ved solopgang. Kortet på træff
 - Synlig tuning: `mesh.kit` i `js/cars.js` bygger delene, `wheelMesh` laver fælgene, og `ser` i `PARTS` i `js/data.js` er teksterne
 - `js/faces.js`: for- og bagende på hver bil (lygter, grill, kofangere), målt op på fotos forfra og bagfra og lagt ud på karrosseriet. Forklaret øverst i filen
 - `js/gl.js`: grafikmotoren (WebGL2)
-- `js/tegninger.js`: syv biler tegnet af Gemini til spillet, set fra siden og bagfra (200SX, Supra, 911, GT-R, F40, Corvette og Taycan). De vises i dueller, garage, annoncer og på landevejen. Drejes bilen, vises 3D-modellen
+- `js/tegninger.js`: alle 25 biler tegnet af Gemini til spillet, set fra siden og bagfra (omkring 3,4 MB). De vises i dueller, garage, annoncer og på landevejen. Drejes bilen, vises 3D-modellen
 - `js/atlas.js`: pixel-sprites tegnet i kode (folk, træer, buske, blomster)
 - `js/world.js`: garage, havn set fra siden og landevej set bagfra som pixel-diorama, plus kamera og lys (`dof` styrer uskarpheden)
 - `js/land.js`: landevejens landskaber. `LAND` bestemmer, hvilke strækninger hvert distrikt har, og himlens farver. `ZONE` bygger strækningerne. `STRIP` er dragbanerne i distrikt 1-5 (havnen ligger i `quay` i `js/world.js`)
