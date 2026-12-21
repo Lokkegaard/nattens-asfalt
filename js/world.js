@@ -73,8 +73,8 @@ const World={
     for(const x of[-4.3,3.6]){w.mat('#2b2a2e',.6);w.box(x,3.35,Z+.5,.1,.1,.6);w.box(x,3.2,Z+.78,.36,.08,.36);w.mat([1,.66,.28],.5,0,6);w.box(x,2.92,Z+.78,.26,.44,.26);}Props.lights(w,[-8.5,4.7,Z+.5],[-.3,4.7,Z+.5],16,.5);Props.lights(w,[-.3,4.7,Z+.5],[9.5,4.7,Z+.5],18,.5);
     return this.gm=[w.build()]; },
   // tegnede biler vises i garagen kun, som de er tegnet: fra siden, bagfra eller fra den anden side. Skifter visningen, vendes bilen som et kort
-  vis(car){const o=this.orbit;if(!car||!TEGN.klar[car.model])return{yaw:o};const P=Math.PI,n=((o%(2*P))+2*P)%(2*P),v=n<P/2?0:n<P*1.25?P:n<P*1.75?P*1.5:0;
-   if(v!==this.v0){this.v0=v;this.vT=performance.now();}const k=clamp((performance.now()-this.vT)/170,0,1),s=.08+.92*(1-(1-k)**3);return{yaw:v,sk:v===P*1.5?[1,s]:[s,1]};},
+  vis(car){const o=this.orbit;if(!car||!TEGN.klar[car.model])return{yaw:o};const P=Math.PI,n=((o%(2*P))+2*P)%(2*P),v=n<P*.25?0:n<P*.75&&TEGN.klar[car.model].f?P*.5:n<P*1.25?P:n<P*1.75?P*1.5:0;
+   if(v!==this.v0){this.v0=v;this.vT=performance.now();}const k=clamp((performance.now()-this.vT)/170,0,1),s=.08+.92*(1-(1-k)**3);return{yaw:v,sk:v===P*1.5||v===P*.5?[1,s]:[s,1]};},
   drej(){if(this.maal!=null){let d=this.maal-this.orbit;d-=Math.round(d/6.2832)*6.2832;this.orbit+=d*.09;}},
   garage(car,t,W,H,side){this.drej(); const[w,h]=this.size(W,H),narrow=W<=860&&!(H<=520&&W>H),items=[{mesh:this.garageMesh()[0],m:ID,cast:true}],s=this.spr;s.n=0;
     const hh=narrow?Math.max(2.75*H/W,5):Math.max(2.6,3.15*H/(W-side)),D=hh/Math.tan(.2),cam=this.side([0,1.0,0],D,.27,.4);cam.ox=side/W;cam.oy=narrow?-.46:.10;s.cam(cam.e,cam.t);
