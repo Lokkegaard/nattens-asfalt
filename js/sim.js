@@ -48,6 +48,8 @@ function shiftUp(st,s,tired=0){ // returnerer skiftets kvalitet
   s.g++; s.shift=st.shiftT*(q==='perfekt'?.35:q==='godt'?.8:1.15); return q;
 }
 const fireNos = s=>{ if(s.nos>0&&s.nosT<=0&&!s.blown&&s.v>1){s.nos--;s.nosT=2.2;return true} return false; };
+// skifter ned, når farten falder under det lavere gears område. På landevejen skifter du selv op
+function downGear(st,s){ if(s.shift<=0&&s.g>0&&s.v<st.tops[s.g-1]*.62){s.g--;s.shift=st.shiftT*.4;} }
 function autoGear(st,s,upAt=.96){
   if(s.shift>0) return;
   if(s.g<st.n-1&&revs(st,s)>upAt){ s.g++; s.shift=st.shiftT*.6; }

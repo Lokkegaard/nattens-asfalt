@@ -1,4 +1,4 @@
-// Landevejsløb set bagfra. Bilen kører selv frem, og du skifter mellem tre baner, hopper og bremser. Alle mål i meter.
+// Landevejsløb set bagfra. Bilen giver selv gas, og du skifter gear op, skifter mellem tre baner, hopper og bremser. Bilen skifter selv ned. Alle mål i meter.
 // s.x er afstand langs vejen, s.lat er afstand fra midten (højre er plus). Vejen drejer kun i tegningen.
 const SEG=5, LANE=3.2, GA=17, HOP=5.5;
 function makeTrack(km=3,d=0){ // d: distriktet, der bestemmer landskabet
@@ -47,7 +47,10 @@ class RoadRace{
     if(a==='left'||a==='right')this.move(s,a==='left'?-1:1);
     else if(a==='hop')this.hop(s);
     else if(a==='down'){if(s.air){s.vy=Math.min(s.vy,-9);s.slam=1;}else this.slow=.45;}
-    else if((a==='nos'||a==='shift')&&this.t>this.green&&fireNos(s)){Snd.hit(.5,2400,.9);this.say(this.st.ev?'Boost':'Nitro',.8);} }
+    else if(a==='shift')this.gear();
+    else if(a==='nos'&&this.t>this.green&&fireNos(s)){Snd.hit(.5,2400,.9);this.say(this.st.ev?'Boost':'Nitro',.8);} }
+  // gearskift som i duellen: i det gule felt går skiftet hurtigst
+  gear(){ if(this.st.ev||this.finished||this.t<this.green||this.auto)return;const q=shiftUp(this.st,this.s,this.o.tired);if(!q)return;this.skift=(this.skift||0)+1;Snd.hit(.4,700,.09);if(q==='perfekt'){this.perfect=(this.perfect||0)+1;Snd.tone(880,.1,'sine');}this.say(q==='perfekt'?'Perfekt skift':q==='godt'?'Godt skift':'For tidligt',.8); }
   move(c,d){ const l=clamp(c.lane+d,-1,1);if(l===c.lane)return false;c.from=c.lane;c.lane=l;if(c===this.s)Snd.hit(.12,1500,.12);return true; }
   hop(c){ if(c.air||c.v<4)return false;c.air=true;c.vy=slopeAt(this.S,c.x)*c.v+HOP;c.y+=.02;if(c===this.s){this.jumps++;Snd.hit(.25,900,.14);}return true; }
   hurt(q,txt){ this.hits++;this.body+=q.dmg*(.5+Math.min(1,this.s.v/45)*.7);this.s.v*=q.lav?.72:.38;this.shake=.5;this.inv=1.1;this.say(txt);Snd.hit(.9,600,.5); }
@@ -68,7 +71,9 @@ class RoadRace{
     const c=Math.ceil(this.green-this.t);if(c!==this.oc&&this.t<this.green+.1){if(c>0)Snd.tone(440,.14);else{Snd.tone(880,.35);this.say('Kør!',1);}this.oc=c;}
     if(go){
       const ud=fin&&this.coast(),br=this.braking=(inp.brake&&!ud||this.slow>0||fin&&!ud)&&!s.air;
-      stepCar(st,s,{throttle:!br&&!s.air&&(!fin||ud)?1:0,brake:br},dt); if(!st.ev)autoGear(st,s); s.heat=Math.min(s.heat,.97);
+      stepCar(st,s,{throttle:!br&&!s.air&&(!fin||ud)?1:0,brake:br},dt); if(!st.ev){if(this.auto||fin)autoGear(st,s);else downGear(st,s);} s.heat=Math.min(s.heat,.97);
+      // står viseren på begrænseren, mister du fart. Lis siger til, første gang det sker
+      if(!st.ev&&!fin&&!this.auto&&s.g<st.n-1&&revs(st,s)>.995){this.loft=(this.loft||0)+dt;if(this.loft>.7&&this.msgT<0){this.say('Skift op',.7);}}else this.loft=0;
       const h=this.fly(s,dt);if(h>0){this.dust=1;Snd.hit(Math.min(.6,.1+h*.04),420,.16);}if(h>7.5){const k=h-7.5;s.v*=1-Math.min(.3,k*.06);this.body+=k*1.2;this.shake=Math.min(.4,k*.1);if(k>1)this.say('Hård landing',.9);}
       this.glide(s,dt,(1-.14*(this.o.tired||0))*(this.o.wet?.86:1));
       Snd.set(clamp(revs(st,s),.12,1),br?0:1,br&&s.v>10);
@@ -132,7 +137,7 @@ class RoadRace{
     if(p.catch>=4){this.finished=true;this.busted=true;this.say('Stoppet af politiet',3);}
     if(p.t>30||gap>260){p.state=2;this.say('Du rystede dem af',2);} }
   end(){ if(this.ended)return;this.ended=true;Snd.stop();const ok=!this.busted&&!this.wreck&&this.mtime!=null;
-    this.o.onEnd({win:ok&&(this.rtime==null||this.mtime<this.rtime),busted:this.busted,wreck:this.wreck,time:this.mtime,rtime:this.rtime,hits:this.hits,puf:this.puf||0,escaped:this.cop&&this.cop.state===2,dmg:{engine:3,tires:this.wear,body:this.body}}); }
-  hud(){const s=this.s,p=this.cop;return {v:s.v*3.6,rev:clamp(revs(this.st,s),0,1),gear:this.st.ev?'D':s.g+1,nos:s.nos,nosOn:s.nosT>0,heat:this.body/70,body:true,zone:null,me:clamp((s.x+this.nm)/this.len,0,1),ri:clamp((this.r.x+this.nr)/this.len,0,1),cop:p&&p.state===1?{x:p.x/this.len,c:p.catch/4,gap:this.s.x-p.x}:null,ev:this.st.ev,time:this.mtime??Math.max(0,this.t-this.green),msg:this.t<this.green?String(Math.ceil(this.green-this.t)):this.msgT>0?this.msg:'',gap:this.r.x+this.nr-s.x-this.nm};}
+    this.o.onEnd({win:ok&&(this.rtime==null||this.mtime<this.rtime),busted:this.busted,wreck:this.wreck,time:this.mtime,rtime:this.rtime,hits:this.hits,perfect:this.perfect||0,skift:this.skift||0,puf:this.puf||0,escaped:this.cop&&this.cop.state===2,dmg:{engine:3,tires:this.wear,body:this.body}}); }
+  hud(){const s=this.s,p=this.cop;return {v:s.v*3.6,rev:clamp(revs(this.st,s),0,1),gear:this.st.ev?'D':s.g+1,nos:s.nos,nosOn:s.nosT>0,heat:this.body/70,body:true,zone:this.st.ev||this.auto||s.g>=this.st.n-1?null:[shiftZone(this.o.tired)[0],.99],me:clamp((s.x+this.nm)/this.len,0,1),ri:clamp((this.r.x+this.nr)/this.len,0,1),cop:p&&p.state===1?{x:p.x/this.len,c:p.catch/4,gap:this.s.x-p.x}:null,ev:this.st.ev,time:this.mtime??Math.max(0,this.t-this.green),msg:this.t<this.green?String(Math.ceil(this.green-this.t)):this.msgT>0?this.msg:'',gap:this.r.x+this.nr-s.x-this.nm};}
   draw(W,H){ World.road(this,W,H); }
 }

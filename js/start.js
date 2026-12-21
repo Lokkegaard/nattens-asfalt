@@ -2,14 +2,15 @@
 const LIS='Lange Lis', BLID=3, STARTGAVE=1500; // BLID: så mange løb dækker Lis din indsats i
 
 // hvad man skal gøre, sagt med den styring, spilleren bruger
-function tast(a){const N=Pad.navne;return (enhed==='pad'?{left:'Styrekryds til venstre',right:'Styrekryds til højre',hop:`Tryk ${N[0]}`,down:`Hold ${N[1]}`,nos:`Tryk ${N[2]}`,gas:`Hold ${N[7]}`,shift:`Tryk ${N[0]}`}
-  :enhed==='touch'?Valg.koer==='knapper'?{left:'Tryk på ←',right:'Tryk på →',hop:'Tryk på Hop',down:'Hold Brems',nos:'Tryk på Nitro',gas:'Hold Gas',shift:'Tryk på Gear'}:{left:'Swipe til venstre',right:'Swipe til højre',hop:'Swipe op',down:'Swipe ned, og hold',nos:'Tryk på Nitro',gas:'Hold Gas',shift:'Tryk på Gear'}
+function tast(a){const N=Pad.navne;return (enhed==='pad'?{left:'Styrekryds til venstre',right:'Styrekryds til højre',hop:`Tryk ${N[0]}`,down:`Hold ${N[1]}`,nos:`Tryk ${N[2]}`,gas:`Hold ${N[7]}`,shift:`Tryk ${Styr.mode==='drag'?N[0]:N[5]}`}
+  :enhed==='touch'?Valg.koer==='knapper'?{left:'Tryk på ←',right:'Tryk på →',hop:'Tryk på Hop',down:'Hold Brems',nos:'Tryk på Nitro',gas:'Hold Gas',shift:'Tryk på Gear'}:{left:'Swipe til venstre',right:'Swipe til højre',hop:'Swipe op',down:'Swipe ned, og hold',nos:'Tryk på Nitro',gas:'Hold Gas',shift:Styr.mode==='drag'?'Tryk på Gear':'Tryk på skærmen'}
   :{left:'Tryk ←',right:'Tryk →',hop:'Tryk ↑',down:'Hold ↓',nos:'Tryk N',gas:'Hold →',shift:'Tryk mellemrum'})[a]||'';}
 
 /* ---------- Prøveturen: landevejen ---------- */
 // t: hvad Lis siger. k: tasten. start: stiller forhindringer op. vent: tiden står næsten stille. ok: trinnet er klaret
 const OEVE=[
-  {t:'Bilen giver selv gas. Du bestemmer, hvilken bane den kører i.',k:'left',ok:r=>r.s.lane<0},
+  {t:'Bilen giver selv gas, men gearet skifter du selv. Skift op, når viseren er i det gule felt.',k:'shift',start:r=>{r.auto=0;r.g0=r.s.g;},vent:r=>r.s.g===r.g0&&revs(r.st,r.s)>.93,ok:r=>r.s.g>r.g0+1||r.st.ev},
+  {t:'Du bestemmer også, hvilken bane bilen kører i. Bliv ved med at skifte op undervejs.',k:'left',ok:r=>r.s.lane<0},
   {t:'Godt. Og tilbage igen.',k:'right',ok:r=>r.s.lane>=0},
   {t:'Der står en container i din bane. Kør uden om den.',k:r=>r.q.lane!==r.s.lane?'':r.s.lane>0?'left':'right',start:r=>r.stil(r.s.lane,'container'),vent:r=>r.q.lane===r.s.lane&&r.naar()<1.15,ok:r=>r.forbi()},
   {t:'Stribede bomme kan du hoppe over. Vent, til du er tæt på.',k:'hop',start:r=>{for(const l of[-1,0,1])r.stil(l,'bom');},vent:r=>!r.s.air&&r.naar()<.27,ok:r=>r.forbi()},
@@ -76,4 +77,4 @@ function skridtTjek(){if(G0.ny===2)G0.ny=0;else if(G0.ny&&SKRIDT.every(q=>q[1]()
 // Lis' råd på brugtmarkedet: den bil, der bliver bedst for pengene, hvis sælgeren taler sandt
 function lisValg(){if(!G0.ny||G0.cars.length)return -1;let b=-1,br=0;G0.market.forEach((m,i)=>{const s=m.seen?m.c:{...m.c,engine:m.claim,tires:m.claim,bodyc:m.claim},left=G0.money-m.ask-repair(s);if(left<2000)return;const r=plan(m.c,left-2000).r;if(r>br){br=r;b=i;}});return b;}
 // et råd efter et tabt løb, mens hjælpen er slået til
-function lisRaad(D,x){if(!G0.ny||x.win||x.opgav)return'';return x.foul?'Vent på den grønne lampe. Det er gratis at vente.':x.blown?'Motoren bliver for varm, når viseren står i det røde. Skift før.':(x.hits||0)>1?'Kig længere frem, og skift bane i god tid. Et sammenstød koster mere end en omvej.':x.react>.6?'Du sov lidt ved starten. Hav fingeren klar, når lamperne tæller.':D.mode==='drag'&&(x.perfect||0)<2?'Skift, når viseren er i det gule felt. Det er der, tiden ligger.':'Du kørte fint, men den anden bil var hurtigere. Kig forbi værkstedet.';}
+function lisRaad(D,x){if(!G0.ny||x.win||x.opgav)return'';return x.foul?'Vent på den grønne lampe. Det er gratis at vente.':x.blown?'Motoren bliver for varm, når viseren står i det røde. Skift før.':(x.hits||0)>1?'Kig længere frem, og skift bane i god tid. Et sammenstød koster mere end en omvej.':x.react>.6?'Du sov lidt ved starten. Hav fingeren klar, når lamperne tæller.':(D.mode==='drag'?(x.perfect||0)<2:x.skift&&x.perfect<x.skift/2)?'Skift, når viseren er i det gule felt. Det er der, tiden ligger.':'Du kørte fint, men den anden bil var hurtigere. Kig forbi værkstedet.';}

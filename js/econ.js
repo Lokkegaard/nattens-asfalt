@@ -52,7 +52,7 @@ const odds=(c,r,skill)=>{const d=form(c)-r-(skill-.65)*70;return d>70?['Favorit'
 /* Nattens løb: tre nye tilbud hver nat */
 const stockR=m=>rating({model:m,up:{}});
 function foe(target,ok=()=>true){const f=lo=>Object.keys(MODELS).filter(m=>ok(m)&&stockR(m)<=target+10&&rating({model:m,up:{motor:4,turbo:4,daek:4,vaegt:4,gear:4,nitro:4}})>=target-10&&stockR(m)>target-lo),L=f(240).length?f(240):f(900),m=L.length?pick(L):'p205',c=newCar(m,{up:tuneTo(m,Math.round(target/5)*5)});return c;}
-function makeOffer(kind,d){const D=DISTRICTS[d],lv=q=>lift(D.lo+(D.hi-D.lo)*q),o={kind,d,name:pick(CREW),mode:Math.random()<.5?'drag':'road',km:pick([2,2.5,3]),skill:clamp(.46+d*.07+rnd(-.05,.07),.4,.93),rep:10};let k=1;
+function makeOffer(kind,d){const D=DISTRICTS[d],lv=q=>lift(D.lo+(D.hi-D.lo)*q),o={kind,d,name:pick(CREW),mode:Math.random()<.2?'drag':'road',km:pick([2,2.5,3]),skill:clamp(.46+d*.07+rnd(-.05,.07),.4,.93),rep:10};let k=1;
   if(kind==='let'){const mine=Math.max(130,...G0.cars.filter(c=>!c.lade).map(rating))-rnd(15,50);o.r=lv(rnd(.0,.25));o.rep=7;k=.9;if(mine<o.r){o.r=Math.max(120,mine);o.rep=4;o.skill=Math.min(o.skill,.6);}} // følger en svag bil ned, så der altid er en vej tilbage
   else if(kind==='klasse'){o.cap=Math.round((lv(rnd(-.35,.75)))/25)*25;o.cap=Math.max(175,o.cap);o.r=o.cap-rnd(8,35);o.rep=12;k=1.35;}
   else if(kind==='veteran'){o.year=1996;o.r=Math.min(lv(rnd(.2,.7)),600);o.rep=12;k=1.3;}
@@ -65,8 +65,8 @@ function makeOffer(kind,d){const D=DISTRICTS[d],lv=q=>lift(D.lo+(D.hi-D.lo)*q),o
 const POLITI=['v240','golf','e36','sti','tm3','ioniq','taycan'];
 const KIND={jagt:['Politijagt','Nogen har ringet. Kør fra dem, og nå over banen før toget.'],let:['Opvarmning','En rolig start på natten.'],klasse:['Klasseløb','Alle biler under grænsen må være med.'],veteran:['Veteranløb','Kun biler fra 1996 eller før.'],regn:['Regnløb','Vejen er våd hele vejen.'],politi:['Politiet er ude','De ved, at I kommer. Derfor er præmien stor.'],stor:['Storløb','Hurtig modstander, god præmie.']};
 function rollOffers(){const t=topD(),d=()=>t>0&&Math.random()<.2?t-1:t,b=blid();G0.offers=[makeOffer('let',d()),makeOffer(b?'let':pick(['klasse','klasse','veteran']),d()),makeOffer(b?'stor':pick(['stor','stor','regn','politi','jagt']),t)];
-  if(b)G0.offers.forEach((o,i)=>{if(i<2){o.skill=Math.min(o.skill,.42);o.fee=0;o.mode=i?'road':'drag';}}); // de første løb er nemme, og Lis dækker indsatsen
-  if(new Set(G0.offers.map(o=>o.mode)).size<2)G0.offers[0].mode=G0.offers[0].mode==='drag'?'road':'drag';
+  if(b)G0.offers.forEach((o,i)=>{if(i<2){o.skill=Math.min(o.skill,.42);o.fee=0;o.mode='road';}}); // de første løb er nemme, og Lis dækker indsatsen. Landevejen er spillets hovedløb
+  if(!G0.offers.some(o=>o.mode==='road'))G0.offers[0].mode='road';
   if(G0.heat>=40&&!G0.offers.some(o=>o.kind==='jagt'))G0.offers.push(makeOffer('jagt',t));} // er du eftersøgt, kan du altid prøve at ryste dem af
 // må bilen være med? tom tekst betyder ja
 const barred=(o,c)=>!c?'Du mangler en bil':c.lade?'Bilen er ikke færdig':o.cap&&rating(c)>o.cap?`Din bil er over klasse ${o.cap}`:o.year&&MODELS[c.model].year>o.year?'Din bil er for ny':c.engine<20?'Motoren er færdig':G0.money<o.fee?'Du kan ikke dække indsatsen':'';

@@ -6,12 +6,12 @@ Bilerne er egne modeller af virkelige biltyper, uden logoer. Effekt og vægt er 
 
 ## Styring
 - Duel: → gas, mellemrum kobling og gear, N nitro
-- Landevej: ← → skift bane, ↑ eller mellemrum hop, ↓ brems, N nitro. Bilen giver selv gas
-- Telefon og tablet: swipe til siden, op eller ned på landevejen, dobbelttryk for nitro. Under Valg kan du skifte til knapper. I duellen er der knapper, men du kan også holde på venstre side af skærmen for gas og trykke på højre for gear
-- Controller: styrekryds eller pind skifter bane, A hopper, B bremser, X giver nitro. I duellen er RT gas og A kobling og gear. Menuerne styres med styrekrydset, A og B, og LB og RB skifter side. Knapperne vises med de navne, de har på din controller
+- Landevej: ← → skift bane, mellemrum gear, ↑ hop, ↓ brems, N nitro. Bilen giver selv gas og skifter selv ned, men du skifter op
+- Telefon og tablet: swipe til siden, op eller ned på landevejen, og tryk for at skifte gear. Nitro har sin egen knap. Under Valg kan du skifte til knapper. I duellen er der knapper, men du kan også holde på venstre side af skærmen for gas og trykke på højre for gear
+- Controller: styrekryds eller pind skifter bane, RB eller Y skifter gear, A hopper, B bremser, X giver nitro. I duellen er RT gas og A kobling og gear. Menuerne styres med styrekrydset, A og B, og LB og RB skifter side. Knapperne vises med de navne, de har på din controller
 - Pause: Esc, P, pauseknappen eller Menu-knappen på controlleren. Spillet holder selv pause, hvis du skifter væk fra det
 
-Landevejen er set bagfra bilen og har tre baner. Stribede bomme kan du hoppe over. Containere, halmballer og kasser skal du uden om. Modkørende kommer i venstre bane. Politiet kører på banen som de andre, undviger forhindringer og lægger sig ved siden af dig. Skift bane ind i patruljevognen for at skubbe den tilbage. Ligger den tæt på i cirka 16 sekunder, bliver du stoppet. Letter bilen på en bakketop, og lander den hårdt, koster det fart og karrosseri. `OB` i `js/road.js` styrer forhindringerne.
+Landevejen er spillets hovedløb: de fleste tilbud og rivaler kører her, og kun én rival i hvert distrikt vil hellere køre duel. Landevejen er set bagfra bilen og har tre baner. Gearet skifter du selv op, helst i det gule felt: perfekte skift er godt et sekund værd på 2,5 km, og står viseren på begrænseren, kommer bilen ingen vegne. Stribede bomme kan du hoppe over. Containere, halmballer og kasser skal du uden om. Modkørende kommer i venstre bane. Politiet kører på banen som de andre, undviger forhindringer og lægger sig ved siden af dig. Skift bane ind i patruljevognen for at skubbe den tilbage. Ligger den tæt på i cirka 16 sekunder, bliver du stoppet. Letter bilen på en bakketop, og lander den hårdt, koster det fart og karrosseri. `OB` i `js/road.js` styrer forhindringerne.
 
 Rivalerne på landevejen laver færre fejl, jo dygtigere de er. Er de bagud, presser de bilen til det yderste, og har de et stort forspring, kører de mere sikkert. `KOER` i `js/road.js` styrer det hele.
 
@@ -79,7 +79,9 @@ De fleste landevejsløb køres i mørke, resten ved solopgang. Kortet på træff
 - Synlig tuning: `mesh.kit` i `js/cars.js` bygger delene, `wheelMesh` laver fælgene, og `ser` i `PARTS` i `js/data.js` er teksterne
 - `js/faces.js`: for- og bagende på hver bil (lygter, grill, kofangere), målt op på fotos forfra og bagfra og lagt ud på karrosseriet. Forklaret øverst i filen
 - `js/gl.js`: grafikmotoren (WebGL2)
-- `js/tegninger.js`: alle 25 biler tegnet af Gemini til spillet, set fra siden og bagfra, og de syv trafikbiler også forfra (omkring 3,8 MB). Bilerne er kort i en 3D-verden: et kort vender altid den tegnede side, der ligger nærmest, mod kameraet, og hældning, hop og spin sker i skærmens plan. Drejes bilen i garagen, vendes den som et kort mellem siderne og bagfra. Lys, nitro og røg tager deres plads fra tegningen: lygterne, udstødningsrørene og baghjulet er målt op i billederne (`TEGN.punkt` i `js/cars.js`). Elbilerne har ingen rør og får en blå gløde under bunden i stedet for flammer
+- `js/tegninger.js`: alle 25 biler tegnet af Gemini til spillet, set fra siden og bagfra, og 13 af dem også forfra. Mangler tegningen forfra, laver `FORM.forfra` en af tegningen bagfra, hvor baglygterne bliver til forlygter
+- `js/form.js`: gør tegningerne til 3D-biler. Formen skæres ud af omridsene (siden giver profilen, bagfra og forfra bredden i hver højde), og tegningerne males på som lysbilleder. Taget og hjelmen får lakken, ruder og lygter på skrå flader hentes fra tegningen, der ser lige på dem. Hjulene er rigtige hjul med tegningens fælge, og hækvinger bygges for sig med luft under. Formen bygges første gang, bilen vises.
+- Lys, nitro og røg tager deres plads fra tegningen: lygterne, udstødningsrørene og baghjulet er målt op i billederne (`TEGN.punkt` i `js/cars.js`). Elbilerne har ingen rør og får en blå gløde under bunden i stedet for flammer
 - `js/atlas.js`: pixel-sprites tegnet i kode (folk, træer, buske, blomster)
 - `js/world.js`: garage, havn set fra siden og landevej set bagfra som pixel-diorama, plus kamera og lys (`dof` styrer uskarpheden)
 - `js/land.js`: landevejens landskaber. `LAND` bestemmer, hvilke strækninger hvert distrikt har, og himlens farver. `ZONE` bygger strækningerne. `STRIP` er dragbanerne i distrikt 1-5 (havnen ligger i `quay` i `js/world.js`)

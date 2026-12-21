@@ -60,7 +60,7 @@ precision highp float;${VS}uniform mat4 uVP,uM,uSM;out vec3 vP,vN,vC,vM,vL;out v
     GLSL_COMMON+`in vec3 vP,vN,vC,vM,vL;in vec4 vS;out vec4 o;
 #define DI min(uDirt,1.)
 uniform vec3 uPaint,uKeyD,uKeyC,uAmb;uniform float uTail,uHead,uDirt,uFlip,uRefl;uniform vec2 uRes;uniform sampler2DShadow uSh;uniform sampler2D uRf;
-uniform float uCar,uCel;uniform sampler2D uAt,uArt;uniform int uNL,uNS;uniform vec4 uLP[10];uniform vec3 uLC[10];uniform vec4 uSP[4];uniform vec3 uSD[4],uSC[4];
+uniform float uCar,uCel,uD3;uniform sampler2D uAt,uArt;uniform int uNL,uNS;uniform vec4 uLP[10];uniform vec3 uLC[10];uniform vec4 uSP[4];uniform vec3 uSD[4],uSC[4];
 
 // cel-shading på bilerne: lyset deles i faste trin, så det ligner tegnefilm. n = trin pr. fordobling af lyset
 vec3 cel(vec3 c,float n){float l=dot(c,vec3(.3,.59,.11))+1e-4,x=log2(l)*n,w=clamp(fwidth(x)*1.3,.03,.6);return c*exp2((floor(x)+smoothstep(1.-w,1.,fract(x))+.45)/n)/l;}
@@ -83,8 +83,8 @@ void main(){
   float wetK=0.;
   if(paint){base=uPaint;float d=smoothstep(.55,.2,vL.y)*(.25+DI)*fbm(vL.xy*7.+vL.z);base=mix(base,vec3(.09,.075,.06),d*.7);if(uDirt>1.){float u=clamp(N.y*.8+.45,0.,1.)*(.62+.6*fbm(vL.xz*3.+vL.y*4.));base=mix(base,vec3(.40,.33,.24),clamp(u,0.,.86)*(uDirt-1.)*1.25);}ro=.12+d*.6+DI*.2*fbm(vL.xz*5.);}
   // tegnet bil: lakken er pink i billedet og males om til bilens farve. Resten (glas, lygter, dæk, streger) beholder sin farve
-  if(art){vec4 t=texture(uArt,vC.xy);if(t.a<.01)discard;aa=t.a;vec3 s=pow(clamp(t.rgb/t.a,0.,1.),vec3(2.2));lk=clamp(min(s.r-s.g,(s.b-s.g)/.479),0.,1.);rest=max(s-lk*vec3(1.,0.,.479),0.);float mi=min(rest.r,min(rest.g,rest.b));rest=mix(rest,vec3(mi),smoothstep(.04,.20,lk));
-    if(ro>.5){float g=dot(s,vec3(.33)),m=1.-smoothstep(.02,.10,max(s.r,max(s.g,s.b))-min(s.r,min(s.g,s.b)));rest=mix(s,s*uPaint,m*smoothstep(.10,.2,g));lk=0.;}
+  if(art){vec4 t=texture(uArt,vC.xy);if(uD3>.5)t=t.a>.45?vec4(t.rgb/t.a,1.):vec4(.02,.02,.02,1.);if(t.a<.01)discard;aa=t.a;vec3 s=pow(clamp(t.rgb/t.a,0.,1.),vec3(2.2));lk=clamp(min(s.r-s.g,(s.b-s.g)/.479),0.,1.);if(uD3>.5&&s.r-s.g>.10&&s.b-s.g>.07)lk=max(lk,.92);rest=max(s-lk*vec3(1.,0.,.479),0.);float mi=min(rest.r,min(rest.g,rest.b));rest=mix(rest,vec3(mi),smoothstep(.04,.20,lk));
+    if(ro>.5){float g=dot(s,vec3(.33)),m=1.-smoothstep(.02,.10,max(s.r,max(s.g,s.b))-min(s.r,min(s.g,s.b)));rest=mix(s,s*uPaint,m*smoothstep(.10,.2,g));rest=mix(rest,vec3(.025),smoothstep(.15,.45,lk));lk=0.;}
     float d=smoothstep(.75,.15,vL.y)*(.10+DI)*fbm(vL.xy*7.+vL.z*5.);base=uPaint;base=mix(base,vec3(.09,.075,.06),d*.7);rest=mix(rest,rest*.5+vec3(.045,.037,.03),d*.6);if(uDirt>1.){float u=clamp((.45+.6*fbm(vL.xy*3.+vL.z*4.)),0.,.86)*(uDirt-1.);base=mix(base,vec3(.40,.33,.24),u*.95);rest=mix(rest,vec3(.30,.25,.18),u*.6);}ro=.4;}
   if(sprt){vec4 t=texture(uAt,vC.xy);if(t.a<.5)discard;base=pow(t.rgb,vec3(2.2))*vC.z;ro=1.;}
   if(asph){vec3 b0=base*.82;vec2 q=floor(vP.xz*14.);float n=vn(floor(vP.xz*3.5)*.31);base*=.66+.30*n+.34*h1(q)*h1(q+3.);base*=1.-.22*step(.80,h1(floor(q/vec2(34.,17.))));
@@ -196,7 +196,8 @@ void main(){vec2 f=max(fwidth(t),vec2(1e-4)),b=floor(t),p=b+.5+clamp((fract(t)-.
       this.pMain.set({...com,uPer:0,uT2:0,uCar:1,uAt:2,uArt:3,uCam:c.e,uFwd:cf,uSM:S,uSh:0,uRf:1,uRefl:0,uRes:[w,h],uFlip:0,uKeyD:kd,uKeyC:E.key,uAmb:E.amb,...light()});
       cars.forEach(q=>{const[,,cw,ch]=q.cell;gl.bindFramebuffer(gl.FRAMEBUFFER,this.csF);gl.viewport(0,0,cw,ch);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);if(sc.chase){const v=V3.sub(q.p,c.e),l=Math.hypot(...v),d=V3.mul(v,1/l),x=V3.norm(V3.cross(d,[0,1,0]));this.pMain.set({uPer:1,uCd:1e4,uFwd:d,uVP:M4.mul(M4.persp(HH/l,cw/ch,Math.max(.3,l-5),l+6,0,0),M4.view(c.e,x,V3.cross(x,d),d))});}else this.pMain.set({uVP:M4.mul(M4.iso(1.7,cw/ch,1,60,0,0),M4.view(V3.sub(q.p,V3.mul(cf,25)),rr,cu,cf))});const tg=i=>{this.pMain.set({uM:i.m,uPaint:i.paint||[.5,.5,.5],uTail:i.tail||0,uHead:i.head||0,uDirt:i.dirt||0});gl.bindVertexArray(i.mesh.a);gl.drawArrays(gl.TRIANGLES,0,i.mesh.n);},A=q.art&&TEGN.lag(q.art,sc.chase?V3.norm(V3.sub(q.p,c.e)):cf,sc.chase);q.tegnet=!!A;
         // tegningen lægges først. Bagfra sætter 3D-bilen kun dybden, så tuningdelene bagefter bliver skjult de rigtige steder
-        if(A){gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,A.tex);gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);A.dele.forEach(tg);gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST);if(A.bund){gl.colorMask(false,false,false,false);tg(A.bund);gl.colorMask(true,true,true,true);}if(A.kit)tg(A.kit);gl.activeTexture(gl.TEXTURE0);}else q.car.forEach(tg);
+        if(A&&A.d3){this.pMain.set({uD3:1});for(const i of A.dele){gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,i.tex||null);gl.activeTexture(gl.TEXTURE0);tg(i);}this.pMain.set({uD3:0});}
+        else if(A){gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,A.tex);gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);A.dele.forEach(tg);gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST);if(A.bund){gl.colorMask(false,false,false,false);tg(A.bund);gl.colorMask(true,true,true,true);}if(A.kit)tg(A.kit);gl.activeTexture(gl.TEXTURE0);}else q.car.forEach(tg);
         gl.bindFramebuffer(gl.READ_FRAMEBUFFER,this.csF);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,this.caF);gl.blitFramebuffer(0,0,cw,ch,0,0,cw,ch,gl.COLOR_BUFFER_BIT,gl.NEAREST);gl.bindFramebuffer(gl.FRAMEBUFFER,this.caF);gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,this.caT);gl.copyTexSubImage2D(gl.TEXTURE_2D,0,q.cell[0],q.cell[1],0,0,cw,ch);gl.activeTexture(gl.TEXTURE0);});}
     const pass=(vp,flip,refl)=>{ const cam=flip?[c.e[0],-c.e[1],c.e[2]]:c.e;
       gl.depthMask(false);gl.useProgram(this.pSky.p);this.pSky.set({...com,uF:f,uRt:rr,uUp:u,uPr:[P[0],P[5],P[8],P[9]],uFlip:flip?1:0,uCity:E.city??1,uMoon:V3.norm(E.moon||[0,1,0])});gl.bindVertexArray(this.eVao);gl.drawArrays(gl.TRIANGLES,0,3);gl.depthMask(true);

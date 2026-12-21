@@ -73,7 +73,7 @@ const World={
     for(const x of[-4.3,3.6]){w.mat('#2b2a2e',.6);w.box(x,3.35,Z+.5,.1,.1,.6);w.box(x,3.2,Z+.78,.36,.08,.36);w.mat([1,.66,.28],.5,0,6);w.box(x,2.92,Z+.78,.26,.44,.26);}Props.lights(w,[-8.5,4.7,Z+.5],[-.3,4.7,Z+.5],16,.5);Props.lights(w,[-.3,4.7,Z+.5],[9.5,4.7,Z+.5],18,.5);
     return this.gm=[w.build()]; },
   // tegnede biler vises i garagen kun, som de er tegnet: fra siden, bagfra eller fra den anden side. Skifter visningen, vendes bilen som et kort
-  vis(car){const o=this.orbit;if(!car||!TEGN.klar[car.model])return{yaw:o};const P=Math.PI,n=((o%(2*P))+2*P)%(2*P),v=n<P/2?0:n<P*1.25?P:n<P*1.75?P*1.5:0;
+  vis(car){const o=this.orbit;if(!car||!TEGN.klar[car.model]||FORM.paa!==false)return{yaw:o};const P=Math.PI,n=((o%(2*P))+2*P)%(2*P),v=n<P/2?0:n<P*1.25?P:n<P*1.75?P*1.5:0;
    if(v!==this.v0){this.v0=v;this.vT=performance.now();}const k=clamp((performance.now()-this.vT)/170,0,1),s=.08+.92*(1-(1-k)**3);return{yaw:v,sk:v===P*1.5?[1,s]:[s,1]};},
   drej(){if(this.maal!=null){let d=this.maal-this.orbit;d-=Math.round(d/6.2832)*6.2832;this.orbit+=d*.09;}},
   garage(car,t,W,H,side){this.drej(); const[w,h]=this.size(W,H),narrow=W<=860&&!(H<=520&&W>H),items=[{mesh:this.garageMesh()[0],m:ID,cast:true}],s=this.spr;s.n=0;
@@ -234,8 +234,8 @@ const World={
     const pull=(p,z=3.2)=>{const d=V3.sub(e,p),l=Math.hypot(...d),k=Math.min(z,l*.6)/l;return[V3.add(p,V3.mul(d,k)),1-k];},gl=(p,z,c,a)=>{const[q,k]=pull(p);s.glow(q,z*k,c,a);};
     const sp=[],dz=x=>x-(mx0-D),see=x=>dz(x)>12&&dz(x)<480,cars=[];
     // tegnede biler er kort: de vender altid den tegnede side, der ligger nærmest, lige mod kameraet. Hældning og spin sker i skærmens plan
-    const kort=(car,f,o)=>{const P=Math.PI,hd=f.h+(o.yaw||0)+(o.rev?P:0),K=TEGN.klar[car.model];if(!K)return null;const vy=Math.atan2(f.p[2]-e[2],f.p[0]-e[0]);let d=hd-vy;d-=Math.round(d/(2*P))*2*P;
-      const v=Math.abs(d)<P/4?0:Math.abs(d)>P*.75?(K.f?P:null):d>0?P/2:-P/2;if(v==null)return null;const t=o.tilt||0;return{yaw:vy+v,slope:v===0||v===P?0:(v>0?-t:t),roll:v===0?t:v===P?-t:0};};
+    const kort=(car,f,o)=>{const P=Math.PI,hd=f.h+(o.yaw||0)+(o.rev?P:0),K=TEGN.klar[car.model];if(!K||FORM.paa!==false)return null;const vy=Math.atan2(f.p[2]-e[2],f.p[0]-e[0]);let d=hd-vy;d-=Math.round(d/(2*P))*2*P;
+      const v=Math.abs(d)<P/4?0:Math.abs(d)>P*.75?(K.f?.net?P:null):d>0?P/2:-P/2;if(v==null)return null;const t=o.tilt||0;return{yaw:vy+v,slope:v===0||v===P?0:(v>0?-t:t),roll:v===0?t:v===P?-t:0};};
     const put=(car,x,lat,o={})=>{const f=this.at(S,x,lat),air=Math.max(0,(o.y??f.p[1])-f.p[1]),C=kort(car,f,o),Q=CAR.push(items,car,[f.p[0],f.p[1]+air,f.p[2]],C?C.yaw:f.h+(o.yaw||0)+(o.rev?Math.PI:0),C?{slope:C.slope,roll:C.roll,rot:x/.32,head:lit?3:1.2,tail:o.brake?6:nat?2.4:1.4,kort:1}:{slope:o.rev?-f.s:(o.pitch??f.s),rot:x/.32,head:lit?3:1.2,tail:o.brake?6:nat?2.4:1.4,squat:o.squat,roll:o.roll,steer:o.steer}),G=M4.trs(f.p,f.h,f.s),b=BODY[car.model];
       if(o.gh){const q=items[items.length-1];q.gh=o.gh;q.cast=false;return f;}
       s.flat([f.p[0],f.p[1]+.05,f.p[2]],[G[0],G[1],G[2]],[G[8],G[9],G[10]],Q.mesh.L*.60/(1+air*.3),Q.mesh.W*.74/(1+air*.3),[0,0,0],.62/(1+air*.9));
