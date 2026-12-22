@@ -1,5 +1,5 @@
 // Udfordr en ven: hele løbet (bane, bil, vejr og spøgelse) ligger i selve linket efter #u=. Der er ingen server
-const UDFKEY='nattens-asfalt-udf', UDFHJEM='https://lokkegaard.github.io/nattens-asfalt/', UDFV=1; // UDFV: skift tallet, hvis formatet ændres
+const UDFKEY='nattens-asfalt-udf', UDFHJEM='https://lokkegaard.github.io/nattens-asfalt/', UDFV=2; // UDFV: skift tallet, hvis formatet ændres. Links fra version 1 har ingen genveje, men kan stadig køres
 const UDELE=['motor','turbo','daek','vaegt','gear','nitro'], XPTRIN=[0,3,9,18,30];
 
 /* ---------- Pakning: en lille aritmetisk koder, der lærer undervejs. Et løb på et minut fylder få hundrede tegn ---------- */
@@ -16,9 +16,9 @@ class Koder{
   slut(){for(let i=0;i<4;i++)this.ud.push(this.a>>>24-i*8&255);return this.ud;}
 }
 // samme funktion pakker og åbner, så de to aldrig kan komme ud af takt
-function udfKode(K,u){const U={},n=k=>U[k]=K.n(u?.[k],k),s=k=>U[k]=K.s(u?.[k],k);
+function udfKode(K,u,ver=UDFV){const U={},n=k=>U[k]=K.n(u?.[k],k),s=k=>U[k]=K.s(u?.[k],k);
   n('drag');s('navn');s('model');s('color');U.up={};for(const k of UDELE)U.up[k]=K.n(u?.up[k],'up');U.gearing=K.z(u?.gearing,'gg');for(const k of['engine','tires','bodyc','rut','d','wet','tired','ms'])n(k);
-  if(!U.drag)for(const k of['nr','km','night','skill','tjek','antal'])n(k);
+  if(!U.drag)for(const k of['nr','km','night','skill','tjek','antal'])n(k);if(!U.drag){U.gv=0;if(ver>1)n('gv');}
   const ch=U.drag?1:3,N=n('N');if(N<2||N>3000)throw Error('spor');const A=U.a=[];let v=0,l=[0,0,0],f=[0,0,0];
   for(let i=0;i<N;i++)for(let j=0;j<ch;j++){const d=K.z(u?u.a[i*ch+j]-l[j]-(j?0:v):0,j?'s'+j+(f[j]?1:0):'x')+(j?0:v);l[j]+=d;f[j]=d;if(!j)v=d;A.push(l[j]);}
   return U;}
@@ -26,8 +26,8 @@ const tjeksum=B=>{let h=2166136261;for(const b of B)h=Math.imul(h^b,16777619);re
 function udfPak(u){const K=new Koder();udfKode(K,u);const B=K.slut(),t=tjeksum(B);return btoa(String.fromCharCode(UDFV,t>>8,t&255,...B)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
 // svarer med udfordringen eller en tekst, der forklarer, hvad der er galt
 function udfAabn(k){let B;const galt='Linket er blevet beskadiget undervejs. Bed om at få det sendt igen.';try{B=[...atob(k.replace(/-/g,'+').replace(/_/g,'/'))].map(c=>c.charCodeAt(0));}catch{return galt;}
-  if(B[0]!==UDFV)return B[0]>UDFV&&B[0]<20?'Linket kommer fra en nyere version af spillet. Genindlæs siden, og prøv igen.':galt;
-  const D=B.slice(3);if(tjeksum(D)!==(B[1]<<8|B[2]))return galt;let U;try{U=udfKode(new Koder(D));}catch{return galt;}
+  if(B[0]!==UDFV&&B[0]!==1)return B[0]>UDFV&&B[0]<20?'Linket kommer fra en nyere version af spillet. Genindlæs siden, og prøv igen.':galt;
+  const D=B.slice(3);if(tjeksum(D)!==(B[1]<<8|B[2]))return galt;let U;try{U=udfKode(new Koder(D),undefined,B[0]);}catch{return galt;}
   if(!Object.hasOwn(MODELS,U.model)||!Object.hasOwn(COLORS,U.color)||UDELE.some(q=>U.up[q]>4)||Math.abs(U.gearing)>10||U.rut>4||U.d>5||U.tired>3||U.ms<3000||U.ms>3e5||['engine','tires','bodyc'].some(q=>U[q]>100)||!U.drag&&(U.km<50||U.km>600||U.skill>1000))return galt;
   U.navn=navnRen(U.navn)||'En ven';if(!U.drag){const[t,n]=udfTjek(U);if(Math.abs(t-U.tjek)>3||n!==U.antal)return 'Banen er lavet i en anden version af spillet, så den kan ikke køres mere. Bed om en ny udfordring.';}
   return U;}
@@ -35,7 +35,7 @@ const navnRen=s=>String(s||'').replace(/[^\p{L}\p{N} .'-]/gu,'').replace(/\s+/g,
 
 /* ---------- Løbene ---------- */
 const udfBil=U=>Object.assign(newCar(U.model,{color:U.color,up:U.up,engine:U.engine,tires:U.tires,bodyc:U.bodyc}),{gearing:U.gearing/10,xp:XPTRIN[U.rut]});
-const udfO=(U,x={})=>{const me=udfBil(U);return{nr:U.nr,me,rival:{name:U.navn,car:me,skill:(U.skill??620)/1000},wet:!!U.wet,night:!!U.night,heat:0,tired:U.tired,km:U.km/100,d:U.d,spor:{a:U.a,ms:U.ms},onEnd(){},...x};};
+const udfO=(U,x={})=>{const me=udfBil(U);return{nr:U.nr,me,rival:{name:U.navn,car:me,skill:(U.skill??620)/1000},wet:!!U.wet,night:!!U.night,heat:0,tired:U.tired,km:U.km/100,gv:U.gv?1:0,d:U.d,spor:{a:U.a,ms:U.ms},onEnd(){},...x};};
 const baneTjek=r=>[Math.round(r.S.finish+r.ob.reduce((a,q)=>a+q.x,0)/50+r.tr.reduce((a,q)=>a+q.at,0)/50),r.ob.length*40+r.tr.length];
 const udfTjek=U=>stille(()=>baneTjek(new DagRace(udfO(U,{spor:null}))));
 // duel mod et spor. Spøgelset kører fra grønt lys, uanset hvornår du selv kommer af sted
@@ -50,7 +50,7 @@ class UdfDuel extends DragRace{
 const UDF={get(){let g=null;try{g=JSON.parse(localStorage.getItem(UDFKEY));}catch{}return{navn:'',L:[],...g};},set(g){try{localStorage.setItem(UDFKEY,JSON.stringify(g));}catch{}}};
 // laver en udfordring af et løb, der lige er kørt. o er løbets opsætning, bil er bilen, som den var ved start
 function udfFra(r,bil,ms){const o=r.o,drag=r instanceof DragRace,U={drag:drag?1:0,navn:'',model:bil.model,color:bil.color,up:Object.fromEntries(UDELE.map(k=>[k,bil.up[k]||0])),gearing:Math.round((bil.gearing||0)*10),engine:Math.round(bil.engine),tires:Math.round(bil.tires),bodyc:Math.round(bil.bodyc),rut:rutine(bil),d:o.d||0,wet:o.wet?1:0,tired:o.tired||0,ms:Math.round(ms*1000),a:r.spor,N:r.spor.length/(drag?1:3)};
-  if(!drag){Object.assign(U,{nr:o.nr+(o.j||0)*7919,km:Math.round(o.km*100),night:o.night?1:0,skill:Math.round(o.rival.skill*1000)});[U.tjek,U.antal]=baneTjek(r);}return U;}
+  if(!drag){Object.assign(U,{nr:o.nr+(o.j||0)*7919,km:Math.round(o.km*100),night:o.night?1:0,skill:Math.round(o.rival.skill*1000),gv:o.gv===0?0:1});[U.tjek,U.antal]=baneTjek(r);}return U;}
 // kan løbet, der lige er slut, sendes videre?
 const udfKan=x=>!!(race&&race.o.snap&&race.spor&&race.mtime!=null&&!x.foul&&!x.opgav);
 const udfSted=()=>/^https?:$/.test(location.protocol)&&!/^(localhost|127\.|\[)/.test(location.hostname)?location.origin+location.pathname:UDFHJEM;

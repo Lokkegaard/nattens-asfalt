@@ -25,6 +25,12 @@ const KOER={fejl:.24,ro:15,red:.34,pres:[10,60],sikker:[20,90,.28]};
 const KOLV={bag:30,op:.8,ned:2};
 // tæt overhaling: du forlader banen mindre end tid sekunder, før du ville have ramt (haar: på et hængende hår). Trafik og fast er, hvor meget af en nitro det giver. Højst max på lager. skub: et kort ryk fremad, som når man svinger ud af et kølvand
 const TAET={tid:.6,haar:.34,trafik:.4,fast:.2,bonus:1.5,max:4,skub:[.6,1]};
+// genveje: en smal sidevej til højre med to baner (3 og 4) og flere forhindringer. kort: hvor meget hurtigere man kommer frem på den. ind og ud er meter, hvor vejene hænger sammen i hver ende.
+// bred: hvor langt landskabet rykkes ud. valg: rivalens chance for at tage den, plus en del efter dygtighed og pres
+const GENV={kort:1.22,ind:75,ud:60,bred:8.8,valg:[.15,.45,.3]};
+const genvejVed=(S,x)=>(S.gv||[]).find(g=>x>=g.a&&x<g.b);
+// landskabet til højre for vejen rykkes ud, hvor der er en genvej, så der bliver plads
+const vrid=(S,x,z)=>{if(z<5.9||!S.gv)return z;let w=0;for(const g of S.gv){const u=Math.min((x-g.a+60)/45,(g.b+65-x)/45);if(u>0){const t=Math.min(1,u);w=Math.max(w,t*t*(3-2*t));}}return z+w*GENV.bred*Math.min(1,(z-5.9)/.2);};
 class RoadRace{
   constructor(o){ this.o=o;const S=this.S=makeTrack(o.km||3,o.d||0);this.len=S.finish*SEG;this.st=stats(o.me,o.wet);this.s=newSim(this.st);this.rst=stats(o.rival.car,o.wet);this.r=newSim(this.rst);
     this.nm=BODY[o.me.model].L/2;this.nr=BODY[o.rival.car.model].L/2;this.s.x=-.4-this.nm;this.r.x=-.4-this.nr;for(const[c,l]of[[this.s,0],[this.r,-1]])Object.assign(c,{lane:l,from:l,lat:l*LANE,y:S[0].y,vy:0,air:false,pitch:0,lv:0});
@@ -42,7 +48,20 @@ class RoadRace{
       else{const lane=Math.random()<.55?-1:pick([0,1]),c={model:pick(['p205','v240','e36','golf','id3','mini','amazon']),up:{},bodyc:90,paint:pick(['#87908e','#5c6b70','#8d4f3c','#3f5b6b','#b5ad98'])};this.tr.push({x:0,at:x,lane,lat:lane*LANE,v:lane<0?-rnd(9,13):rnd(11,16),on:false,car:c,hl:2.1,top:1.35,dmg:12});}
       n++;x+=ref*rnd(1.55,2.35)*(1-.14*hard); }
     // trafikkens egen bane holdes fri der, hvor den kommer kørende
-    for(const q of this.tr){const a=q.at-(q.v<0?45:150),b=q.at+(q.v<0?140:40);this.ob=this.ob.filter(o=>o.lane!==q.lane||o.x<a||o.x>b);} }
+    for(const q of this.tr){const a=q.at-(q.v<0?45:150),b=q.at+(q.v<0?140:40);this.ob=this.ob.filter(o=>o.lane!==q.lane||o.x<a||o.x>b);}
+    if(this.genveje())this.lavGenveje(ref,seen,tall); }
+  genveje(){return this.o.gv!==0;}
+  // én eller to genveje. Der er fri bane, hvor man drejer fra og kommer ud igen
+  lavGenveje(ref,seen,tall){ const S=this.S,n=this.len<1100?0:this.len<1900?1:2;S.gv=[];
+    for(let i=0;i<n;i++){const a=Math.round(Math.max(330,this.len*(n===1?rnd(.32,.42):i?rnd(.57,.64):rnd(.19,.27)))/SEG)*SEG,b=a+Math.round(rnd(330,430)/SEG)*SEG,g={a,b,ind:a+GENV.ind,ud:b-GENV.ud};if(b>this.len-170)break;S.gv.push(g);
+      const fri=(x0,x1)=>this.ob=this.ob.filter(q=>q.lane!==1||q.x<x0||q.x>x1);fri(a-ref*.7,g.ind+ref*.6);fri(g.ud-15,b+ref*1.4);this.tr=this.tr.filter(q=>q.lane!==1||!(q.at>a-160&&q.at<g.ind+60||q.at>g.ud-160&&q.at<b+200));
+      let x=g.ind+ref*.75,l=pick([3,4]);while(x<g.ud-ref*.35){for(let j=0;j<4&&!seen(x);j++)x+=10;const k=Math.random(),put=(l,type)=>this.ob.push({x,lane:l,lat:l*LANE,type,...OB[type]});
+        if(k<.24){put(3,'bom');put(4,'bom');}else{if(k<.8)l=7-l;put(l,tall());if(k>.86)put(7-l,'bom');}
+        x+=ref*rnd(1.05,1.5);} } }
+  // flytter en bil hen mod genvejen og ind på den. Bruges af rivalen og af føreren, der finder dagens bedste tid
+  modGenvej(c,ok=()=>true){ const g=(this.S.gv||[]).find(g=>c.x>g.a-190&&c.x<g.ind);if(!g||c.lane>1||c.air)return false;const l=c.lane===1?3:c.lane+1;return ok(l)&&this.ahead(c,l,2).t>1.1&&this.move(c,1); }
+  // på genvejen kommer man hurtigere frem, og hvor den slutter, føres man tilbage på vejen
+  genvej(c,dt){ const g=genvejVed(this.S,c.x);if(c.lat>6.4&&g)c.x+=c.v*(GENV.kort-1)*dt;if(c.lane>2&&(!g||c.x>g.ud)){c.lane=c.from=1;return true;}return false; }
   coast(){return false;}
   // skub til rivalen tælles højst én gang hvert andet sekund. De husker det, hvis der er mere end to
   skub(){ if(this.t>(this.puT||0)){this.puf=(this.puf||0)+1;this.puT=this.t+2;} }
@@ -55,7 +74,9 @@ class RoadRace{
     else if(a==='nos'&&this.t>this.green&&fireNos(s)){Snd.hit(.5,2400,.9);this.say(this.st.ev?'Boost':'Nitro',.8);} }
   // gearskift som i duellen: i det gule felt går skiftet hurtigst
   gear(){ if(this.st.ev||this.finished||this.t<this.green||this.auto)return;const q=shiftUp(this.st,this.s,this.o.tired);if(!q)return;this.skift=(this.skift||0)+1;Snd.hit(.4,700,.09);if(q==='perfekt'){this.perfect=(this.perfect||0)+1;Snd.tone(880,.1,'sine');}this.say(q==='perfekt'?'Perfekt skift':q==='godt'?'Godt skift':'For tidligt',.8); }
-  move(c,d){ const l=clamp(c.lane+d,-1,1);if(l===c.lane)return false;if(c===this.s)this.maal(l);c.from=c.lane;c.lane=l;if(c===this.s)Snd.hit(.12,1500,.12);return true; }
+  move(c,d){ const g=genvejVed(this.S,c.x),aaben=g&&c.x<g.ind;let l;
+    if(c.lane>2)l=d>0?4:c.lane===4?3:aaben?1:3;else{l=clamp(c.lane+d,-1,1);if(c.lane===1&&d>0&&aaben&&(c===this.s||c===this.r))l=3;}
+    if(l===c.lane)return false;if(c===this.s)this.maal(l);c.from=c.lane;c.lane=l;if(c===this.s)Snd.hit(.12,1500,.12);return true; }
   // husker, hvor sent du forlod en spærret bane. Belønningen falder først, når du er helt forbi
   maal(l){ const s=this.s;for(const q of[...this.ob,...this.tr]){if(q.hit||q.lav||q.on===false)continue;if(q.lane===l)q.tt=null;else if(q.lane===s.lane&&!s.air){const dv=s.v-(q.v||0),t=(q.x-q.hl-s.x-this.nm)/dv;if(dv>8&&t>0&&t<TAET.tid)q.tt=t;}} }
   taet(q){ const s=this.s,haar=q.tt<TAET.haar;q.tt=null;if(this.finished)return;this.taette++;this.fyld+=(q.v0!=null?TAET.trafik:TAET.fast)*(haar?TAET.bonus:1);s.sug=Math.max(s.sug,TAET.skub[+haar]);let ny=false;
@@ -67,10 +88,10 @@ class RoadRace{
   hop(c){ if(c.air||c.v<4)return false;c.air=true;c.vy=slopeAt(this.S,c.x)*c.v+HOP;c.y+=.02;if(c===this.s){this.jumps++;Snd.hit(.25,900,.14);}return true; }
   hurt(q,txt){ this.hits++;this.body+=q.dmg*(.5+Math.min(1,this.s.v/45)*.7);this.s.v*=q.lav?.72:.38;this.shake=.5;this.inv=1.1;this.say(txt);Snd.hit(.9,600,.5); }
   // sekunder til noget spærrer banen. low: noget, man kan hoppe over
-  ahead(c,lane,max=3){ let t=max,d=1e9,low=false;const v=Math.max(c.v,8);for(const q of this.ob){if(q.hit||q.lane!==lane)continue;const e=q.x-q.hl-c.x-2.2;if(e<-q.hl*2-4.4||e>v*max)continue;const w=Math.max(0,e)/v;if(w<t){t=w;d=e;low=!!q.lav;}}
+  ahead(c,lane,max=3){ let t=max,d=1e9,low=false;const v=Math.max(c.v,8)*(lane>2?GENV.kort:1);for(const q of this.ob){if(q.hit||q.lane!==lane)continue;const e=q.x-q.hl-c.x-2.2;if(e<-q.hl*2-4.4||e>v*max)continue;const w=Math.max(0,e)/v;if(w<t){t=w;d=e;low=!!q.lav;}}
     for(const q of this.tr){if(q.hit||!q.on||q.lane!==lane)continue;const e=q.x-c.x-4.4;if(e<-8.8)continue;const w=e<=0?0:c.v>q.v?e/(c.v-q.v):max;if(w<t){t=w;d=e;low=false;}}return{t,d,low}; }
   // bedste bane at flygte til: retning (-1, 1) eller 0. Kigger også to baner ud
-  plan(c,ok=()=>true){ const v=l=>{const a=this.ahead(c,l,3);return a.low?Math.min(2.4,a.t+1.2):a.t;};let b=0,bt=this.ahead(c,c.lane,3).t+.2;for(const l of[-1,0,1]){const n=l-c.lane;if(!n)continue;const d=Math.sign(n);if(!ok(c.lane+d))continue;if(Math.abs(n)===2&&this.ahead(c,c.lane+d,3).t<.42)continue;const t=v(l)-(Math.abs(n)-1)*.15;if(t>bt){bt=t;b=d;}}return b; }
+  plan(c,ok=()=>true){ const v=l=>{const a=this.ahead(c,l,3);return a.low?Math.min(2.4,a.t+1.2):a.t;};let b=0,bt=this.ahead(c,c.lane,3).t+.2;for(const l of c.lane>2?[3,4]:[-1,0,1]){const n=l-c.lane;if(!n)continue;const d=Math.sign(n);if(!ok(c.lane+d))continue;if(Math.abs(n)===2&&this.ahead(c,c.lane+d,3).t<.42)continue;const t=v(l)-(Math.abs(n)-1)*.15;if(t>bt){bt=t;b=d;}}return b; }
   // bakker: tyngdekraft langs vejen, flugt over toppen og landing. Returnerer landingens hårdhed
   fly(c,dt){ const S=this.S,g=yAt(S,c.x),sl=slopeAt(S,c.x),vg=sl*c.v;let hit=0;
     if(!c.air){ c.v=Math.max(0,c.v-G*Math.sin(Math.atan(sl))*dt*(c.v>1?1:0)); if(c.v>14&&c.y+(c.vy-GA*dt)*dt>g+.0006){c.air=true;c.y+=c.vy*dt;}else{c.y=g;c.vy=vg;c.pitch+=(Math.atan(sl)-c.pitch)*Math.min(1,dt*16);} }
@@ -85,6 +106,8 @@ class RoadRace{
       if(fin)s.sug=0;else{const g=this.kolvand(s,this.nm,dt);if(s.sug>.6&&g<=.6&&this.msgT<0)this.say('Kølvand',.8);if(s.sug>.3&&this.t>(this.sus||0)){this.sus=this.t+.16;Snd.hit(.07*s.sug,900,.24);}}
       const ud=fin&&this.coast(),br=this.braking=(inp.brake&&!ud||this.slow>0||fin&&!ud)&&!s.air;
       stepCar(st,s,{throttle:!br&&!s.air&&(!fin||ud)?1:0,brake:br},dt); if(!st.ev){if(this.auto||fin)autoGear(st,s);else downGear(st,s);} s.heat=Math.min(s.heat,.97);
+      if(s.lat>6.4)this.spar=(this.spar||0)+(GENV.kort-1)*dt;if(this.genvej(s,dt)&&!fin){const t=this.spar-(this.sparF||0);this.sparF=this.spar;this.say(`Genvejen sparede ${t.toFixed(1).replace('.',',')} s`,1.6);}
+      if(!fin)for(const g of this.S.gv||[])if(!g.sagt&&s.x>g.a-Math.max(170,s.v*4)){g.sagt=1;if(s.x<g.ind){this.say('Genvej til højre',1.8);Snd.tone(587,.12,'sine');Snd.tone(784,.22,'sine');}}
       // står viseren på begrænseren, mister du fart. Lis siger til, første gang det sker
       if(!st.ev&&!fin&&!this.auto&&s.g<st.n-1&&revs(st,s)>.995){this.loft=(this.loft||0)+dt;if(this.loft>.7&&this.msgT<0){this.say('Skift op',.7);}}else this.loft=0;
       const h=this.fly(s,dt);if(h>0){this.dust=1;Snd.hit(Math.min(.6,.1+h*.04),420,.16);}if(h>7.5){const k=h-7.5;s.v*=1-Math.min(.3,k*.06);this.body+=k*1.2;this.shake=Math.min(.4,k*.1);if(k>1)this.say('Hård landing',.9);}
@@ -120,14 +143,17 @@ class RoadRace{
     if(this.o.rival.nag&&r.x-s.x>26&&r.x<this.len*.7&&s.v>15)lim=Math.min(lim,Math.max(15,s.v*.93)); // venter på dig for at kunne spærre
     // én gang pr. række afgøres det, om rivalen sover i timen
     const row=Math.round((r.x+a.d)/12);if(a.t<1.9&&row!==r.row){r.row=row;r.miss=this.t>(r.ro||0)&&Math.random()<(1.13-k)*ko.fejl*(1-.5*pres);}const miss=r.miss&&a.t<1.9;
-    const ok=l=>Math.abs(l)<2&&!(Math.abs(s.x-r.x)<6&&(s.lane===l||Math.abs(s.lat-l*LANE)<2));
-    if(!fin&&!r.air&&Math.abs(r.lat-r.lane*LANE)<.4){ if(a.low&&a.t<1.5){if(a.d<r.v*.27&&!miss)this.hop(r);}
+    const ok=l=>(Math.abs(l)<2||l>2)&&!(Math.abs(s.x-r.x)<6&&(s.lane===l||Math.abs(s.lat-l*LANE)<2));
+    // vælger én gang ved hver genvej, om de vil tage den
+    const gv=!fin&&(this.S.gv||[]).find(g=>r.x>g.a-190&&r.x<g.ind);if(gv&&r.gv!==gv){r.gv=gv;const[p,q,w]=GENV.valg;r.vil=Math.random()<p+q*k+w*pres;}
+    if(!fin&&!r.air&&Math.abs(r.lat-r.lane*LANE)<.4){ if(gv&&r.vil&&a.t>.9&&this.modGenvej(r,ok)){}
+      else if(a.low&&a.t<1.5){if(a.d<r.v*.27&&!miss)this.hop(r);}
       else if(a.t<1.4&&!miss){const d=this.plan(r,ok);if(d)this.move(r,d);else if(a.t<.8)lim=Math.max(6,r.v*.5);} }
     // bærer rivalen nag, spærrer de vejen, når du kommer bagfra. De gør det kun, når den nye bane er fri
-    const gb=r.x-s.x;if(this.o.rival.nag&&!fin&&!r.air&&a.t>.6&&gb>6&&gb<34&&s.lane!==r.lane&&Math.abs(r.lat-r.lane*LANE)<.4&&this.t>(r.spT||0)&&(r.spN||0)<5){const d=Math.sign(s.lane-r.lane);if(this.ahead(r,r.lane+d,3).t>1.45){this.move(r,d);r.spT=this.t+1.8;r.spN=(r.spN||0)+1;if(r.spN===1)this.say(`${this.o.rival.name} spærrer vejen`,1.5);}}
+    const gb=r.x-s.x;if(this.o.rival.nag&&!fin&&!r.air&&a.t>.6&&gb>6&&gb<34&&s.lane!==r.lane&&s.lane>2===r.lane>2&&Math.abs(r.lat-r.lane*LANE)<.4&&this.t>(r.spT||0)&&(r.spN||0)<5){const d=Math.sign(s.lane-r.lane);if(this.ahead(r,r.lane+d,3).t>1.45){this.move(r,d);r.spT=this.t+1.8;r.spN=(r.spN||0)+1;if(r.spN===1)this.say(`${this.o.rival.name} spærrer vejen`,1.5);}}
     this.glide(r,dt,.9);
     if(!fin)for(const q of this.ob)if(!q.hit&&Math.abs(q.x-r.x)<q.hl+this.nr-.25&&Math.abs(q.lat-r.lat)<1.6&&r.y-yAt(this.S,r.x)<q.top-.04){q.hit=1;q.fall=0;q.side=Math.sign(q.lat-r.lat)||pick([-1,1]);q.kick=r.v;r.v*=q.lav?.72+.12*k:.38+ko.red*k;r.ro=this.t+ko.ro;}
-    stepCar(rst,r,{throttle:r.v<lim&&!fin&&!r.air?1:0,brake:!r.air&&(r.v>lim+3||(fin&&r.v>14))},dt);if(!rst.ev)autoGear(rst,r);r.heat=0;r.brk=r.v>lim+3||fin;this.fly(r,dt);if(r.v>25&&a.t>1.8&&!fin&&(pres>.1||r.x>this.len*.6))fireNos(r); // gemmer nitroen til den kan bruges
+    stepCar(rst,r,{throttle:r.v<lim&&!fin&&!r.air?1:0,brake:!r.air&&(r.v>lim+3||(fin&&r.v>14))},dt);if(!rst.ev)autoGear(rst,r);this.genvej(r,dt);r.heat=0;r.brk=r.v>lim+3||fin;this.fly(r,dt);if(r.v>25&&a.t>1.8&&!fin&&(pres>.1||r.x>this.len*.6))fireNos(r); // gemmer nitroen til den kan bruges
     if(fin&&this.rtime==null)this.rtime=this.t-this.green; }
   // patruljevognen kører efter samme regler som de andre: den undviger, hopper og kan selv køre galt
   updateCop(dt,fin){ const p=this.cop,s=this.s,S=this.S;
@@ -146,11 +172,11 @@ class RoadRace{
     // skubber man til den, falder den tilbage
     if(Math.abs(s.x-p.x)<this.nm+2.2&&Math.abs(s.lat-p.lat)<1.75&&Math.abs(s.y-p.y)<1.1){if(Math.abs(s.lat-p.lat)<1.1&&p.x<s.x){p.x=Math.min(p.x,s.x-this.nm-2.3);p.v=Math.min(p.v,s.v);}else if(!(p.bump>0)){p.bump=.8;p.v*=.78;p.catch=Math.max(0,p.catch-1);this.body+=1.5;this.shake=.2;Snd.hit(.45,500,.18);this.say('Skubbet væk',.8);const l=p.lane+(Math.sign(p.lat-s.lat)||1);if(Math.abs(l)<2)this.move(p,l-p.lane);}}
     p.bump=Math.max(0,(p.bump||0)-dt);
-    p.catch=clamp(p.catch+(gap<11?dt*.25:-dt*.5),0,4);if(Math.floor(this.t*1.6)!==p.w){p.w=Math.floor(this.t*1.6);Snd.tone(p.w%2?620:820,.5,'triangle',.06*clamp(1.3-gap/200,.2,1));}
+    p.catch=clamp(p.catch+(gap<11&&s.lane<2?dt*.25:-dt*.5),0,4);if(Math.floor(this.t*1.6)!==p.w){p.w=Math.floor(this.t*1.6);Snd.tone(p.w%2?620:820,.5,'triangle',.06*clamp(1.3-gap/200,.2,1));}
     if(p.catch>=4){this.finished=true;this.busted=true;this.say('Stoppet af politiet',3);}
     if(p.t>30||gap>260){p.state=2;this.say('Du rystede dem af',2);} }
   end(){ if(this.ended)return;this.ended=true;Snd.stop();const ok=!this.busted&&!this.wreck&&this.mtime!=null;
-    this.o.onEnd({win:ok&&(this.rtime==null||this.mtime<this.rtime),busted:this.busted,wreck:this.wreck,time:this.mtime,rtime:this.rtime,hits:this.hits,perfect:this.perfect||0,skift:this.skift||0,puf:this.puf||0,taette:this.taette,escaped:this.cop&&this.cop.state===2,dmg:{engine:3,tires:this.wear,body:this.body}}); }
+    this.o.onEnd({win:ok&&(this.rtime==null||this.mtime<this.rtime),busted:this.busted,wreck:this.wreck,time:this.mtime,rtime:this.rtime,hits:this.hits,perfect:this.perfect||0,skift:this.skift||0,puf:this.puf||0,taette:this.taette,spar:this.spar||0,escaped:this.cop&&this.cop.state===2,dmg:{engine:3,tires:this.wear,body:this.body}}); }
   hud(){const s=this.s,p=this.cop;return {v:s.v*3.6,rev:clamp(revs(this.st,s),0,1),gear:this.st.ev?'D':s.g+1,nos:s.nos,fyld:this.fyld,nosOn:s.nosT>0,heat:this.body/70,body:true,zone:this.st.ev||this.auto||s.g>=this.st.n-1?null:[shiftZone(this.o.tired)[0],.99],me:clamp((s.x+this.nm)/this.len,0,1),ri:clamp((this.r.x+this.nr)/this.len,0,1),cop:p&&p.state===1?{x:p.x/this.len,c:p.catch/4,gap:this.s.x-p.x}:null,ev:this.st.ev,time:this.mtime??Math.max(0,this.t-this.green),msg:this.t<this.green?String(Math.ceil(this.green-this.t)):this.msgT>0?this.msg:'',gap:this.r.x+this.nr-s.x-this.nm};}
   draw(W,H){ World.road(this,W,H); }
 }

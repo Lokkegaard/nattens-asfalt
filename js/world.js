@@ -158,7 +158,23 @@ const World={
   // bygger noget på venstre side og drejer det en halv omgang om [x,z=0], så det står til højre med forsiden mod vejen
   flip(m,x,f){const t=new MB();f(t);const v=t.v;for(let i=0;i<v.length;i+=12){v[i]=2*x-v[i];v[i+2]*=-1;v[i+3]*=-1;v[i+5]*=-1;}for(const q of v)m.v.push(q);},
   CH:16,
-  roadMesh(S){const r=rng(S.fro||1+Math.floor(Math.random()*9999)),N=S.length-2,nz=[],out=[],CH=this.CH;for(let i=-31;i<=N+2;i++)nz.push([r(),r(),r()]);let g,m;
+  // genvejen bygges for sig, efter at landskabet er rykket ud. Et stykke på fem meter ad gangen
+  genvejMesh(m,S,i,y,r){ const X=i*SEG,g=S.gv.find(g=>X>=g.a-170&&X<g.b+40);if(!g)return;const zo=zoneAt(S,i),by=zo===4||zo===6||zo===8||zo===9||zo===1,y0=y(i),y1=y(i+1),t=(a,b,x)=>clamp((x-a)/(b-a),0,1);
+    // tavler med pile før frakørslen
+    for(const d of[160,80])if(X===g.a-d){m.mat('#3a3f44',.6,.2);for(const s of[-.8,.8])m.box(X,y0+1.2,7.3+s,.1,2.4,.1);m.mat('#20242a',.7);m.box(X,y0+2.7,7.3,.08,1.7,2.5);m.mat([1,.62,.10],.5,0,2.6);for(let k=0;k<2;k++)for(let j=0;j<5;j++){const u=(j<3?j:4-j)*.26;m.box(X-.07,y0+2.18+j*.26,6.55+k*.75+u,.05,.27,.3);}}
+    if(X<g.a-25||X>=g.b+30)return;
+    // yderkant og inderkant af belægningen: den vokser ud fra vejen, deler sig og løber sammen igen
+    const ude=x=>5.1+9.5*Math.min(t(g.a-25,g.a+20,x),t(g.b+30,g.b-15,x)),inde=x=>5.0+2.9*Math.min(t(g.ind+15,g.ind+40,x),t(g.ud+5,g.ud-20,x)),o0=ude(X),o1=ude(X+5),i0=inde(X),i1=inde(X+5),H=.03,
+      fl=(a0,a1,b0,b1,h=H)=>{if(b0-a0>.01||b1-a1>.01)m.quad([X,y0+h,b0],[X+5,y1+h,b1],[X+5,y1+h,a1],[X,y0+h,a0]);},ab=X<g.ind+15||X>=g.ud+5;
+    m.mat(by||ab?'#4f4f50':'#8f7850',.9,by||ab?-1:-11);fl(i0-(ab?.25:0),i1-(ab?.25:0),o0,o1);
+    if(!ab&&!by){m.mat([.085,.17,.050],.9,-4);fl(5.5,5.5,i0-.25,i1-.25,.02);m.mat('#7d6947',.95,-11);for(const z of[8.75,10.35,11.95,13.55])fl(z,z,z+.42,z+.42,H+.012);}
+    m.mat('#eadfc2',.85,-1);if(by||ab)fl(o0-.35,o1-.35,o0-.2,o1-.2,H+.012);if(ab&&((i%2)+2)%2===0)fl(4.96,4.96,5.14,5.14,H+.012);if(by&&!ab){fl(i0+.2,i1+.2,i0+.35,i1+.35,H+.012);if(((i%3)+3)%3===0)fl(11.13,11.13,11.27,11.27,H+.012);}
+    // gule pile på vejen, hvor man drejer fra
+    if(X>=g.a&&X<g.ind-5&&(X-g.a)%15===0){m.mat([1,.60,.10],.6,0,.55);for(const z of[3.2,6.2])for(const s of[-1,1]){const h=H+.02,A=(u,w)=>[X+1+u,y0+(y1-y0)*(1+u)/5+h,z+w];m.quad(A(1.5+s*-1.3+.0,.0),A(1.5+s*-1.3+.7*1,.0),A(1.5+.35,1.1),A(1.5-.35,1.1));}}
+    // midterrabat: tavle på spidsen og reflekser derefter
+    if(X===g.ind+30){m.mat('#3a3f44',.6,.2);m.box(X,y0+.7,6.5,.16,1.4,.16);for(let k=0;k<6;k++){m.mat(k%2?[1,.62,.10]:'#20242a',.6,0,k%2?1.8:0);m.box(X-.02,y0+.55+k*.24,6.5,.1,.24,1.5);}m.mat([1,.5,.08],.5,0,7);m.box(X-.04,y0+2.12,6.5,.22,.22,.22);}
+    else if(X>g.ind+35&&X<g.ud-15&&i%2===0){m.mat('#e8e4d8',.7);m.box(X,y0+.42,6.5,.14,.84,.14);m.mat([1,.16,.06],.5,0,2.2);m.box(X-.08,y0+.68,6.5,.03,.16,.12);if(!by&&r()<.8)m.spr(pickR(['tot','lyng','hvid','busk1'],r),X+2,(y0+y1)/2,6.5,.6+r()*.25);} },
+  roadMesh(S){const r=rng(S.fro||1+Math.floor(Math.random()*9999)),N=S.length-2,nz=[],out=[],CH=this.CH,rg=rng(77);let gm;for(let i=-31;i<=N+2;i++)nz.push([r(),r(),r()]);let g,m;
     const y=i=>S[clamp(i,0,N)].y,J=i=>nz[clamp(i+31,0,nz.length-1)],Zo=i=>zoneAt(S,Math.max(i,-30)),fx=[],GR=[.085,.17,.050],AS='#5b5c5e',LI='#eadfc2';
     // terrænets tværsnit for én strækning. Nær skiftet blandes naboerne, så landskabet glider over i det næste
     const shape=(i,z)=>{const b=-6-y(i),q=J(i),L=(...a)=>a,W=[[-5.5,0],[-5.14,0],[-4.96,0],[-1.67,0],[-1.53,0],[1.53,0],[1.67,0],[4.96,0],[5.14,0],[5.5,0]];
@@ -174,7 +190,7 @@ const World={
     const hAt=(x,z)=>{const i=clamp(Math.floor(x/5),-30,N-2),f=clamp(x/5-i,0,1),g=p=>{let j=0;while(j<p.length-2&&p[j+1][0]<z)j++;const a=p[j],b=p[j+1];return a[1]+(b[1]-a[1])*clamp((z-a[0])/(b[0]-a[0]),0,1);};return(y(i)+g(prof(i)))*(1-f)+(y(i+1)+g(prof(i+1)))*f;};
     // jordens farve og mønster i de nye strækninger
     const soil=(z,j)=>z===4?(j>18?null:j===5||j===15?['#a39a86',-5]:['#8a877d',-10]):z===5?(j<5||j===16?['#dcc48e',-11]:j===5||j===15?['#c9ad78',-11]:null):z===6?(j>18?null:j===5||j===15?['#8b8270',-11]:['#716858',-11]):z===7?(j===16||j===17||j<4?['#f0ecdf',-11]:j===5||j===15?['#cfc8b2',-11]:null):z===8?(j>19?null:j===4||j===5||j===15||j===16?['#8d8b88',-5]:['#5f6264',-10]):z===9?['#80868a',-11]:null;
-    for(let i=-30;i<N;i++){if(!g||(i+32)%CH===0){if(g)out.push([g,m]);g=new MB();m=new MB();}
+    for(let i=-30;i<N;i++){if(!g||(i+32)%CH===0){if(g)out.push([g,m,gm]);g=new MB();m=new MB();gm=new MB();}if(S.gv)this.genvejMesh(gm,S,i,y,rg);
       const a=prof(i),b=prof(i+1),fin=!S.rail&&(i===S.finish||i===0),zo=Zo(i),Y=q=>y(i)+(y(i+1)-y(i))*q,X=i*5,sl=Math.atan2(y(i+1)-y(i),5);
       for(let j=0;j<a.length-1;j++){if(fin&&j>7&&j<13)continue;const zA=Zo(i-3),zB=Zo(i+3);if(zo===9&&zA===9&&zB===9&&(j<5||j>15))continue;let c=GR,k=-4;const so=(j<6||j>14)&&soil(zo===9&&(j<5||j>15)?(zA===9?zB:zA):zo,j);if(so)[c,k]=so;else if(j<2||j===21){c='#a3917a';k=-10;}else if(j===5||j===15){c=zo===1?'#a0917c':'#a98d62';k=zo===1?-5:-11;}else if(zo===1&&(j===4||j===16)){c='#a0917c';k=-5;}else if(j>5&&j<15){k=-1;c=j===7||j===13?LI:j===9||j===11?(((i%3)+3)%3<1?LI:AS):AS;}
         g.mat(c,.85,k);g.quad([X,y(i)+a[j+1][1],a[j+1][0]],[X+5,y(i+1)+b[j+1][1],b[j+1][0]],[X+5,y(i+1)+b[j][1],b[j][0]],[X,y(i)+a[j][1],a[j][0]]);}
@@ -193,13 +209,14 @@ const World={
       if(zo===1){const q=(i+30)%44;if(q<42)for(const s of[-1,1])if((i+(s>0?1:0))%2===0){const w=6+r()*2.6,h=Math.min(y(i),y(i+1)),f=t=>Props.house(t,X+3,h,-12.6-r()*1.4,w,r,r()<.42);s<0?f(m):this.flip(m,X+3,f);}
         if(r()<.35)T(pickR(['tree0','tree2','birk'],r),sd()*(21+r()*8),1.1+r()*.3);if(r()<.5){const[x,h]=at(),s=sd();r()<.5?Props.barrel(m,x,h-.03,s*8.6,.9):Props.crate(m,x,h-.03,s*8.6,.75);}for(let k=0;k<2;k++)if(r()<.55){const[x,h]=at();m.spr('folk'+Math.floor(r()*12),x,h,sd()*(7.8+r()*1.2),1.03);}if(q===10)m.x=null,this.flip(m,X,t=>{t.x=M4.trs([0,y(i),0]);Props.vogn(t,X,-8.9);t.x=null;});}
       for(let k=0,n=zo===9?0:zo===4||zo===6||zo===8?1:zo===7?3:5;k<n;k++)T(pickR(zo===7?['lyng','tot','margerit','hvid']:zo===5?['siv','siv','tot','hvid','lyng']:zo>3?['tot']:zo===2?['lyng','siv','tot','hvid','margerit']:zo===1?['rose','hvid','gul','tot']:zo===3?['valmue','margerit','kornblomst','blandet','tot']:['busk0','busk1','tot','lyng','hvid','tot'],r),sd()*((zo===1?9.2:8.4)+r()*r()*16),.7+r()*.5);}
-    out.push([g,m]);
+    out.push([g,m,gm]);
     // start- og målportal
     for(const F of S.rail?[]:[0,S.finish]){const q=out[Math.floor((F+32)/CH)][1],h=y(F),X=F*5;q.mat('#5a3b26',.8,-8);for(const s of[-1,1])q.box(X,h+3,s*6.2,.4,6,.4);q.box(X,h+6,0,.34,.36,12.8);for(let i=0;i<12;i++)for(let k=0;k<2;k++){q.mat((i+k)%2?'#efe6d0':'#22242a',.8);q.box(X,h+5.5-k*.5,-5.5+i,.08,.5,1);}for(const s of[-1,1]){q.mat([1,.66,.28],.5,0,5);q.box(X-.25,h+4.3,s*5.9,.3,.5,.3);}}
     const far=new MB();for(let i=0;i<S.length;i+=26)for(const s of[-1,1]){const w=60+r()*80,o=s>0?235+r()*330:-(300+r()*420),q=roadAt(S,i*5,o).p;if(S.some((n,k)=>k%4===0&&Math.hypot(n.cx-q[0],n.cz-q[2])<w+(s>0?125:70)))continue;far.mat([.10,.17,.11],.95,-11);far.lathe([q[0],-8,q[2]],[0,1,0],[[0,w],[8+r()*8,w*.72],[18+r()*16,w*.34],[26+r()*22,0]],9);
       if(s<0&&r()<.5){const e=roadAt(S,i*5+60,-80-r()*40).p;Props.kutter(far,e[0],e[2],pickR(['#2f7390','#b5482e','#d9d0b8'],r));}}
     {const[x,,z]=roadAt(S,S.length*2.2,-120).p;far.mat('#efe6d0',.8,-11);far.cyl([x,0,z],[0,1,0],2.4,13,10,1.7);far.mat('#b5382a',.8);far.cyl([x,4.5,z],[0,1,0],2.16,3,10,1.98);far.mat('#8f8272',.95,-10);far.lathe([x,-9,z],[0,1,0],[[0,18],[7,12],[9.4,0]],9);far.mat([1,.80,.45],.4,0,8);far.cyl([x,13,z],[0,1,0],1.2,1.6,8);}
     const sea=new MB();sea.mat('#0c3440',.1,-2);sea.quad([-2300,-5.2,2300],[2300,-5.2,2300],[2300,-5.2,-2300],[-2300,-5.2,-2300]);
+    if(S.gv)for(const[g,m,k]of out){for(const b of[g,m])for(let i=0,v=b.v;i<v.length;i+=12)v[i+2]=vrid(S,v[i],v[i+2]);for(const q of k.v)m.v.push(q);}
     return{ch:out.map(([g,m])=>[this.bend(g,S),this.bend(m,S)]),far:far.build(),sea:sea.build(),fx};},
   // forhindringerne bygges én gang med forsiden mod bilen
   obMesh(){if(this.om)return this.om;const f=b=>{const m=new MB();b(m);return m.build();};return this.om={
@@ -222,11 +239,11 @@ const World={
     const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,j=calm?0:r.shake*.35+(me.nosT>0?.03:0),items=[];
     // 2.5D: lang linse højt bag bilen, som en modelbane. Er politiet tæt på, trækker kameraet op og tilbage, så de kan ses
     const cp=r.cop,near=cp&&cp.state===1&&me.x-cp.x<32||r.kam!=null||r.cops?.some(c=>c.state===3&&c.fall<1.1&&me.x-c.x<30)?1:0;r.cq=(r.cq??0)+(near-(r.cq??0))*.05;const q=r.cq,mx=(a,b)=>a+(b-a)*q;
-    r.vz=(r.vz??0)+(me.v+(me.nosT>0?14:0)-(r.vz??0))*.04;const D=mx(24,29)+r.vz*.03,fo=(tall?.92:.45)+(calm?0:r.vz*.0007)+q*.05,ky=yAt(S,mx0),hy=r.kam!=null?0:Math.max(0,me.y-ky);r.cl=r.cl==null?me.lat:r.cl+(me.lat*(tall?.62:.5)-r.cl)*.12;
+    r.vz=(r.vz??0)+(me.v+(me.nosT>0?14:0)-(r.vz??0))*.04;const D=mx(24,29)+r.vz*.03,fo=(tall?.92:.45)+(calm?0:r.vz*.0007)+q*.05,ky=yAt(S,mx0),hy=r.kam!=null?0:Math.max(0,me.y-ky);const kl=Math.min(me.lat,5)*(tall?.62:.5)+clamp(me.lat-5,0,4.6)*(tall?1.2:1.33)+Math.max(0,me.lat-9.6)*(tall?.85:.75);r.cl=r.cl==null?me.lat:r.cl+(kl-r.cl)*.12;
     const e0=this.at(S,mx0-D,r.cl),t0=this.at(S,mx0+18,r.cl*.9),e=[e0.p[0],Math.max(e0.p[1]+6,ky+mx(7.9,11.6))+hy*.2+rnd(-j,j),e0.p[2]+rnd(-j,j)],fl=Math.hypot(t0.p[0]-e[0],t0.p[2]-e[2]),t=[t0.p[0],e[1]-fl*Math.tan(mx(tall?.20:.17,tall?.27:.245))+clamp((yAt(S,mx0+45)-ky)*.35,-1.5,1.5),t0.p[2]],cam={e,t,fov:fo,d:Math.hypot(fl,e[1]-t[1]),near:10.5,ox:0,oy:0,roll:calm?0:-(t0.h-e0.h)*.07};s.cam(e,t);
     const c0=Math.floor((mx0/5+32)/this.CH),n=this.rm.ch.length;for(let i=Math.max(0,c0-1);i<=Math.min(n-1,c0+9);i++){const[g,m]=this.rm.ch[i];items.push({mesh:g,m:ID},{mesh:m,m:ID,cast:i<=c0+1&&!(nat&&S.d>3)});}
     items.push({mesh:this.rm.far,m:ID},{mesh:this.rm.sea,m:M4.trs([e[0],0,e[2]]),ground:1});
-    const L=[],n0=Math.floor(mx0/35);for(let q=n0-1;q<n0+9;q++){if(q<-4)continue;const la=lampsAt(S,Math.max(q*7,-30)),town=la.z.length>1,hi=la.tall?town?1.1:1.5:1;if(S.rail&&Math.abs(q*35+2.5-S.rail)<10)continue;for(const z of la.z){const p=this.at(S,q*35,z).p;p[1]+=la.h;s.glow(p,nat?2.2:wet?1.8:1.1,nat?[.46,.25,.08]:[.36,.19,.06]);if(nat){s.glow(p,.5,[1.5,.85,.32]);
+    const L=[],n0=Math.floor(mx0/35);for(let q=n0-1;q<n0+9;q++){if(q<-4)continue;const la=lampsAt(S,Math.max(q*7,-30)),town=la.z.length>1,hi=la.tall?town?1.1:1.5:1;if(S.rail&&Math.abs(q*35+2.5-S.rail)<10)continue;for(const z of la.z){const p=this.at(S,q*35,vrid(S,q*35,z)).p;p[1]+=la.h;s.glow(p,nat?2.2:wet?1.8:1.1,nat?[.46,.25,.08]:[.36,.19,.06]);if(nat){s.glow(p,.5,[1.5,.85,.32]);
         // de nærmeste lygter lyser rigtigt, resten får en lysplet på vejen
         if(q>=n0&&q<n0+(town?3:5))L.push({p:[p[0],p[1]-.2,p[2]],c:V3.mul(town?[3.6,2.1,.95]:[4.2,2.5,1.15],hi),r:21*Math.sqrt(hi)});else if(q>n0){const g=this.at(S,q*35,z*.62);s.flat([g.p[0],g.p[1]+.06,g.p[2]],[Math.cos(g.h),0,Math.sin(g.h)],[-Math.sin(g.h),0,Math.cos(g.h)],8,5,[.15,.085,.03],0);}}
       else if(q>=n0&&q<n0+3)L.push({p:[p[0],p[1]-.3,p[2]],c:[3.2,1.8,.7],r:14});}}
@@ -258,7 +275,7 @@ const World={
         const c=q.lav?[1.5,.80,.10]:[1.7,.16,.06],k=1+Math.min(2.2,dz(q.x)/110);for(const z of[-1.1,1.1]){const p=M4.point(M,[-q.hl-.1,q.top+.14,z]);gl(p,.16*k,c);gl(p,.50*k,V3.mul(c,.20));}}
       if(!q.hit)s.flat([f.p[0],f.p[1]+.05,f.p[2]],[M[0],M[1],M[2]],[M[8],M[9],M[10]],q.hl*1.25,1.7,[0,0,0],.5);}
     // røg, flammer, advarselslys og fyrets stråle i landskabet
-    for(const q of this.rm.fx){const d=dz(q.x);if(d<14||d>420)continue;const p=this.at(S,q.x,q.z).p;p[1]=q.y;
+    for(const q of this.rm.fx){const d=dz(q.x);if(d<14||d>420)continue;const p=this.at(S,q.x,vrid(S,q.x,q.z)).p;p[1]=q.y;
 this.fxAt(q,p,r.t,d,nat);}
     // støv ved landing og bremserøg
     r.sm=r.sm||[];const puff=(x,l,a)=>{const p=this.at(S,x,l).p;p[1]+=.15;r.sm.push({p,l:a});};if(r.dust){for(let i=0;i<12;i++)puff(me.x+rnd(-2,0),me.lat+rnd(-1.1,1.1),.9);r.dust=0;}if(r.braking&&me.v>12)for(const q of[-.8,.8])puff(me.x+TEGN.punkt(r.o.me.model).hjul[0],me.lat+q,.5);for(const q of r.sm){q.l-=.03;q.p[1]+=.014;const a=Math.max(0,q.l)*.14;gl(q.p,.35+(1-q.l)*1.0,[a*.6,a*.58,a*.54],a);}r.sm=r.sm.filter(q=>q.l>0);

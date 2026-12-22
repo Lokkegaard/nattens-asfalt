@@ -11,7 +11,8 @@ const LAND=[
 ];
 const zoneAt=(S,i)=>{if(S.rail&&i>S.finish-16)return 3;const z=LAND[S.d||0].z;return z[Math.floor((i+30)/44)%z.length];};
 // vejlygter: gamle lanterner i det fri og i byen, høje master i havn, industri, storby og på broen
-const lampsAt=(S,i)=>{const z=zoneAt(S,i);return z===1?{z:[-6.6,6.6],h:4.7}:z===8||z===9?{z:[-4.8,4.8],h:7.1,tall:1}:z===4||z===6?{z:[-4.8],h:7.1,tall:1}:{z:[-6.6],h:4.7};};
+const lampsAt=(S,i)=>{const z=zoneAt(S,i),L=lampZ(z);return L.tall&&S.gv?.some(g=>i*5>g.a-60&&i*5<g.b+65)?{...L,z:L.z.filter(q=>q<0)}:L;}; // høje master til højre fjernes ved genveje
+const lampZ=z=>{return z===1?{z:[-6.6,6.6],h:4.7}:z===8||z===9?{z:[-4.8,4.8],h:7.1,tall:1}:z===4||z===6?{z:[-4.8],h:7.1,tall:1}:{z:[-6.6],h:4.7};};
 Object.assign(Props,{
   // jernbanen på tværs af vejen i politijagten: skinner, dæmning ud over vandet og krydsmærker
   bane(m,X,y){m.mat('#4c331f',.9,-8);for(let z=-118;z<=118;z+=1.5)if(Math.abs(z)>5.6)m.box(X,y+.04,z,2.6,.12,.28);m.mat('#8f8272',.95,-10);m.box(X,y-.02,62,3.6,.1,112);m.box(X,y-.02,-22,3.6,.1,33);m.mat('#9aa3a6',.3,.6);for(const s of[-1,1])m.box(X+s*.72,y+.10,0,.09,.14,236);m.mat('#5a4636',.9,-8);m.box(X,y-.5,-80,3.2,.8,80);for(let z=-44;z>-118;z-=9)for(const s of[-1,1])m.box(X+s*1.1,y/2-3.4,z,.45,y+5,.45);

@@ -15,6 +15,7 @@ class Jagt extends RoadRace{
       if(Math.random()<.25+k*.6)this.ob.push({x:x+9,lane:free,lat:free*LANE,type:'soem',...OB.soem});this.spaer.push({x});} }
   hurt(q,txt){ if(q.type==='soem')this.wear+=12;super.hurt(q,q.type==='soem'?'Sømmåtte!':q.type==='spaer'?'Ind i spærringen!':txt); }
   updateCop(){}
+  genveje(){return false;} // patruljevognene kan ikke finde vej på dem
   ny(){ const s=this.s,S=this.S,x=s.x-78,l=pick([-1,0,1]),p={state:1,x,v:Math.max(14,s.v+5),lane:l,from:l,lat:l*LANE,lv:0,vy:0,air:false,pitch:0,t:0,see:1,hp:2};p.y=yAt(S,p.x);this.cops.push(p);this.say(this.cops.length===1?'Ryst dem af!':'Endnu en patrulje!',1.6); }
   vaek(p,txt){ this.ude++;this.say(txt,1.5);Snd.tone(660,.1,'triangle',.1);Snd.tone(990,.25,'triangle',.1); }
   drive(dt){ const s=this.s,S=this.S,A=this.cops.filter(p=>p.state===1).sort((a,b)=>b.x-a.x),frem=s.x/this.len;

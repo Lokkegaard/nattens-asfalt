@@ -113,6 +113,7 @@ function raceEnd(D,pink,leg,mode,x){
   if(x.react!=null&&!x.foul)L.push(`Reaktion ${sec(x.react)}, ${x.perfect} perfekte skift.`);
   else if(x.skift)L.push(`${x.perfect===x.skift?'Alle':x.perfect||'Ingen'} af dine ${x.skift} gearskift ${x.perfect===1?'var':'var'} perfekte.`);
   if(x.taette)L.push(x.taette===1?'Du slap forbi noget i sidste øjeblik én gang.':`Du slap forbi noget i sidste øjeblik ${x.taette} gange.`);
+  if(x.spar>.3)L.push(`Genvejene sparede dig ${x.spar.toFixed(1).replace('.',',')} sekunder.`);
   if(x.dmg.body>1)L.push(`Karrosseriet tog ${Math.round(x.dmg.body)} % skade.`);
   if(x.win&&D.mode==='both'&&!leg){store.set();return ask('Første løb er dit',`<p>${L.join(' ')}</p><p>Nu venter landevejen.</p>`,[['Kør videre',()=>startRace(D,pink,1),'go']]);}
   const ven=udfKan(x)?udfFra(race,race.o.snap,race.mtime):null,s=settle(D,x,pink),rd=lisRaad(D,x),html=`<p>${L.join(' ')}</p>`+s.lines.map(l=>`<p>${l}</p>`).join('')+(rd?`<p class="raad"><strong>${LIS}:</strong> ${rd}</p>`:'');store.set();
