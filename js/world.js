@@ -264,6 +264,8 @@ this.fxAt(q,p,r.t,d,nat);}
     r.sm=r.sm||[];const puff=(x,l,a)=>{const p=this.at(S,x,l).p;p[1]+=.15;r.sm.push({p,l:a});};if(r.dust){for(let i=0;i<12;i++)puff(me.x+rnd(-2,0),me.lat+rnd(-1.1,1.1),.9);r.dust=0;}if(r.braking&&me.v>12)for(const q of[-.8,.8])puff(me.x+TEGN.punkt(r.o.me.model).hjul[0],me.lat+q,.5);for(const q of r.sm){q.l-=.03;q.p[1]+=.014;const a=Math.max(0,q.l)*.14;gl(q.p,.35+(1-q.l)*1.0,[a*.6,a*.58,a*.54],a);}r.sm=r.sm.filter(q=>q.l>0);
     if(S.rail&&dz(S.rail)<420)this.tog(r,items,gl,L,nat);
     if(me.nosT>0){const p=this.at(S,me.x-2.8,me.lat).p;L.unshift({p:[p[0],p[1]+.6,p[2]],c:[.5,1.2,3.4],r:9});}
+    // kølvand: luften fra bilen foran stryger tæt forbi
+    if(me.sug>.08){const q=rng(9),k=me.sug*(calm?.5:1);for(let i=0;i<18;i++){const u=((q()*16-(calm?0:r.t*me.v*(.45+q()*.2)))%16+16)%16,z=me.lat+(q()<.5?-1:1)*(.95+q()*.55),h=.25+q()*1.25,a=this.at(S,me.x-4+u,z).p,b=this.at(S,me.x-2.2+u,z).p,f=k*Math.sin(Math.PI*u/16);a[1]+=h;b[1]+=h;s.line(a,b,.022,[.20*f,.27*f,.34*f]);}}
     // fartstriber langs kanten
     if(!calm&&r.vz>38){const k=Math.min(1,(r.vz-38)/34),q=rng(5);for(let i=0;i<26;i++){const u=((q()*70-r.t*me.v*(.9+q()*.2))%70+70)%70,sd=q()<.5?-1:1,z=sd*(5.6+q()*5),y0=.5+q()*4.5,a=this.at(S,me.x-4+u,z).p,b=this.at(S,me.x-2+u+me.v*.045,z).p;a[1]+=y0;b[1]+=y0;s.line(a,b,.012+u*.0004,[.10*k,.095*k,.08*k]);}}
     if(wet){const c=Math.cos(e0.h),q=Math.sin(e0.h);this.rain(s,cam,me.v,r.t,[c,0,q]);}

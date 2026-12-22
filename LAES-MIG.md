@@ -13,6 +13,8 @@ Bilerne er egne modeller af virkelige biltyper, uden logoer. Effekt og vægt er 
 
 Landevejen er spillets hovedløb: de fleste tilbud og rivaler kører her, og kun én rival i hvert distrikt vil hellere køre duel. Landevejen er set bagfra bilen og har tre baner. Gearet skifter du selv op, helst i det gule felt: perfekte skift er godt et sekund værd på 2,5 km, og står viseren på begrænseren, kommer bilen ingen vegne. Stribede bomme kan du hoppe over. Containere, halmballer og kasser skal du uden om. Modkørende kommer i venstre bane. Politiet kører på banen som de andre, undviger forhindringer og lægger sig ved siden af dig. Skift bane ind i patruljevognen for at skubbe den tilbage. Ligger den tæt på i cirka 16 sekunder, bliver du stoppet. Letter bilen på en bakketop, og lander den hårdt, koster det fart og karrosseri. `OB` i `js/road.js` styrer forhindringerne.
 
+Ligger du lige bag en anden bil, kommer du i dens kølvand: du trækker hurtigere og kan køre op til 10 % over topfarten, og det holder lidt, når du svinger ud. Rivalen kan gøre det samme bag dig. Skifter du bane i sidste øjeblik før en bil eller en forhindring, får du et lille skub, og nitroen fyldes lidt op, mest ved trafik. Den delvist fyldte plads ses på speedometeret, og du kan højst have fire. Kørt rent er det op mod et sekund værd på 2,5 km. `SUG` i `js/sim.js` og `KOLV` og `TAET` i `js/road.js` styrer det.
+
 Rivalerne på landevejen laver færre fejl, jo dygtigere de er. Er de bagud, presser de bilen til det yderste, og har de et stort forspring, kører de mere sikkert. `KOER` i `js/road.js` styrer det hele.
 
 I en politijagt er der ingen rival. Patruljevogne kommer i bølger, og du skal nå over jernbanen, før toget spærrer for dem. Ligger de tæt på, fyldes den blå måler, og er den fuld, er du taget. En vogn i dit kølvand kan ikke se forhindringerne, så et baneskift i sidste øjeblik får den til at køre galt. Skub en vogn væk for at tømme noget af måleren. Undervejs er der vejspærringer og sømmåtter, som du kan hoppe over.
@@ -69,7 +71,7 @@ De fleste landevejsløb køres i mørke, resten ved solopgang. Kortet på træff
 - `js/start.js`: prøveturen, de første skridt og Lis' råd. `OEVE` er trinnene på landevejen, `SKRIDT` er skridtene i garagen
 - `js/udfordring.js`: udfordringer til venner. `udfKode` er formatet i linket. Skift `UDFV`, hvis det ændres
 - `js/styring.js`: controller, telefonknapper, pause, vibration og valg
-- `js/daglig.js`: dagens løb og spøgelsesbilen. `MEDALJE` styrer tider og præmier, `dagens` vælger bil og vejr, og `dagRef` finder den bedst mulige tid
+- `js/daglig.js`: dagens løb og spøgelsesbilen. `MEDALJE` styrer tider og præmier, `dagens` vælger bil og vejr, og `dagRef` finder den bedst mulige tid. Skift `REFV`, hvis bilernes fart ændres
 - `js/minde.js`: rivalernes hukommelse. `MINDE` er replikkerne og sindet, `REV` og `OPG` styrer revancher og tuning
 - `js/lade.js`: ladefund. `PRIS`, `SELV`, `RABAT`, `TRIN` og `FUND` styrer økonomien, `SPOR` er ejerens replikker, og `ladeMesh` er laden. Presenningen formes i `mesh.presenning` i `js/cars.js`
 - `js/data.js`: biler, priser, dele, rivaler, replikker, distrikter

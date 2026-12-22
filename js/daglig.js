@@ -3,6 +3,7 @@
 const DAGKEY='nattens-asfalt-dag', OPT=12; // der gemmes en position for hvert 12. tidsskridt, altså ti i sekundet
 // medaljer: [navn, tid i forhold til den bedst mulige kørsel, penge]. Ekko kører præcis på grænsen til sølv
 const MEDALJE=[['Bronze',1.15,1500],['Sølv',1.05,3000],['Guld',1.02,5000]];
+const REFV=2; // skift tallet, når bilernes fart ændres, så dagens bedste tid regnes ud igen
 const froe=n=>{let s=(Math.imul(n+11,48271)^0x5bd1e995)>>>0;return()=>{s=s+0x6d2b79f5>>>0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};};
 // kører f med faste tilfældige tal, så den samme bane kan laves igen. stille: uden lyd
 const medFroe=(n,f)=>{const q=Math.random;Math.random=froe(n);try{return f();}finally{Math.random=q;}};
@@ -30,12 +31,12 @@ const dagRef=D=>stille(()=>{let b=null;
   ud:for(let j=0;j<8;j++)for(const se of[1.3,1.0,1.6,.8,1.15]){const q=new DagRace(dagO(D,{j}));
     for(let i=0;i<120*150&&!q.finished;i++){const s=q.s,a=q.ahead(s,s.lane,2.4);
       if(a.t<se&&!s.air&&Math.abs(s.lat-s.lane*LANE)<.5){if(a.low){if(a.d<s.v*.25)q.press('hop');}else{const d=q.plan(s);if(d)q.press(d<0?'left':'right');}}
-      if(s.v>q.st.top*.55&&a.t>1.2)q.press('nos');q.update(1/120,{brake:a.t<.55&&!a.low&&!s.air&&s.lane===s.from});if(Math.abs(s.lat-s.lane*LANE)<.05)s.from=s.lane;}
-    if(q.mtime!=null&&(!b||q.hits<b.hits))b={t:q.mtime,a:q.spor,hits:q.hits,j};if(b&&!b.hits)break ud;}
+      if(s.v>q.st.top*.55&&a.t>1.2)q.press('nos');if(!q.st.ev&&s.g<q.st.n-1&&s.shift<=0&&revs(q.st,s)>.93)q.press('shift');q.update(1/120,{brake:a.t<.55&&!a.low&&!s.air&&s.lane===s.from});if(Math.abs(s.lat-s.lane*LANE)<.05)s.from=s.lane;}
+    if(q.mtime!=null&&(!b||q.hits<b.hits))b={t:q.mtime,a:q.spor,hits:q.hits,j,v:REFV};if(b&&!b.hits)break ud;}
   return b; });
 
 const DAG={get(){let g=null;try{g=JSON.parse(localStorage.getItem(DAGKEY));}catch{}const nr=dagNr();g={stime:0,sidst:0,log:{},...g};
-    if(g.nr!==nr){g={nr,stime:g.sidst>=nr-1?g.stime:0,sidst:g.sidst,log:Object.fromEntries(Object.entries(g.log).filter(([k])=>+k>nr-7)),n:0,bedst:null,spor:null,med:0,loen:0,ref:null};}return g;},
+    if(g.nr!==nr){g={nr,stime:g.sidst>=nr-1?g.stime:0,sidst:g.sidst,log:Object.fromEntries(Object.entries(g.log).filter(([k])=>+k>nr-7)),n:0,bedst:null,spor:null,med:0,loen:0,ref:null};}if(g.ref&&g.ref.v!==REFV)g.ref=null;return g;},
   set(g){try{localStorage.setItem(DAGKEY,JSON.stringify(g));}catch{}}};
 const medTid=(ref,i)=>Math.ceil(ref.t*MEDALJE[i][1]*100)/100, medaljen=(ref,t)=>t==null?0:MEDALJE.filter((m,i)=>t<=medTid(ref,i)).length;
 const dagLoen=(m,stime)=>m?round100(MEDALJE[m-1][2]*(1+.5*topD())*(1+.1*Math.min(5,Math.max(0,stime-1)))):0;

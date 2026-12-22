@@ -60,6 +60,6 @@ class Jagt extends RoadRace{
   get togZ(){const left=this.S.rail+5-this.s.x;return this.toget!=null?9-this.toget:9+Math.max(0,left)*.85;}
   get kam(){const a=this.S.rail-14,x=this.s.x,b=a-32;return x<b||this.busted||this.wreck?null:b+32*(1-Math.exp(-(x-b)/32));}
   coast(){return this.mtime!=null&&this.s.x<this.S.rail+70;}
-  end(){ if(this.ended)return;this.ended=true;Snd.stop();this.o.onEnd({win:!this.busted&&!this.wreck&&this.mtime!=null,busted:this.busted,wreck:this.wreck,time:this.mtime,hits:this.hits,perfect:this.perfect||0,skift:this.skift||0,ude:this.ude,dmg:{engine:3,tires:this.wear,body:this.body}}); }
+  end(){ if(this.ended)return;this.ended=true;Snd.stop();this.o.onEnd({win:!this.busted&&!this.wreck&&this.mtime!=null,busted:this.busted,wreck:this.wreck,time:this.mtime,hits:this.hits,perfect:this.perfect||0,skift:this.skift||0,taette:this.taette,ude:this.ude,dmg:{engine:3,tires:this.wear,body:this.body}}); }
   hud(){ const h=super.hud(),c=this.cop;h.ri=null;h.gap=null;h.cop=c?{x:clamp(c.x/this.len,0,1),c:this.fang,gap:this.s.x-c.x}:null;h.jagt={f:this.fang,ude:this.ude};return h; }
 }

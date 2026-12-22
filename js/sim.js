@@ -14,11 +14,13 @@ function stats(car,wet){
     tops:Array.from({length:n},(_,i)=>n===1?top:top*Math.pow(.27,1-i/(n-1))),
     shiftT:(.42-.08*l('gear'))*(1-.06*rt), nos:u.nitro||0, hot:1+.12*l('turbo')};
 }
-const newSim = st=>({v:0,x:0,g:0,shift:0,heat:0,nos:st.nos,nosT:0,launch:0,launchT:0,spin:0,blown:false});
+const newSim = st=>({v:0,x:0,g:0,shift:0,heat:0,nos:st.nos,nosT:0,sug:0,launch:0,launchT:0,spin:0,blown:false});
+// kølvand (sug, 0-1): bag en anden bil trækker du hurtigere og når lidt over topfarten i sidste gear. Bruges kun på landevejen
+const SUG={gas:2.2,top:.10}, loft=(st,s)=>st.tops[s.g]*(s.g===st.n-1?1+SUG.top*(s.sug||0):1);
 const revs = (st,s)=>s.v/st.tops[s.g];
 function force(st,s,throttle){
   if(s.blown||s.shift>0||!throttle) return 0;
-  const top=st.tops[s.g], r=s.v/top;
+  const top=loft(st,s), r=s.v/top;
   if(r>=1) return 0;
   let pf,ref;
   if(st.ev){ pf=Math.min(1,Math.max(r,.02)/.33); ref=Math.max(s.v,.02*top); }
@@ -32,8 +34,9 @@ function stepCar(st,s,inp,dt){
   s.spin=F>lim?F/lim:0;
   if(F>lim) F=lim*.92;
   if(s.launchT>0){ s.launchT-=dt; if(s.launch>0){F*=.72;s.spin=2;} else if(s.launch<0) F*=.62; }
+  if(s.sug>0&&inp.throttle&&s.shift<=0&&!s.blown) F+=st.mass*SUG.gas*s.sug;
   const res=.5*1.22*.66*s.v*s.v+(s.v>.1?.012*st.mass*G:0)+(inp.brake?st.mu*st.mass*G*.85:0)+(inp.throttle?0:st.mass*.5);
-  s.v=clamp(s.v+(F-res)/st.mass*dt,0,st.tops[s.g]*(st.ev?1:1.005)); s.x+=s.v*dt;
+  s.v=clamp(s.v+(F-res)/st.mass*dt,0,loft(st,s)*(st.ev?1:1.005)); s.x+=s.v*dt;
   if(!st.ev){ // motoren bliver varm på omdrejningsbegrænseren og under nitro
     const r=revs(st,s);
     if((r>.995&&inp.throttle&&s.g<st.n-1)||s.nosT>0) s.heat+=dt*(s.nosT>0?.085:.5)*st.hot; else s.heat=Math.max(0,s.heat-dt*.12);

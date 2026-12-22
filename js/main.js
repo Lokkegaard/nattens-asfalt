@@ -110,6 +110,7 @@ function raceEnd(D,pink,leg,mode,x){
   const L=[x.opgav?'Du gav op og kørte hjem.':x.foul?'Du kørte før grønt, og så tæller løbet ikke.':D.mode==='jagt'&&x.win?`Toget skar dem af. Du kørte ${String(D.km).replace('.',',')} km på ${sec(x.time)}.`:x.busted?'Politiet trak dig ind til siden.':x.wreck?'Bilen kan ikke køre videre.':x.blown?'Motoren brændte sammen undervejs.':x.time!=null&&x.rtime!=null?`Dig ${sec(x.time)}, ${D.name} ${sec(x.rtime)}.`:x.win?`${D.name} er ikke engang i mål endnu.`:'Du nåede ikke i mål i tide.'];
   if(x.react!=null&&!x.foul)L.push(`Reaktion ${sec(x.react)}, ${x.perfect} perfekte skift.`);
   else if(x.skift)L.push(`${x.perfect===x.skift?'Alle':x.perfect||'Ingen'} af dine ${x.skift} gearskift ${x.perfect===1?'var':'var'} perfekte.`);
+  if(x.taette)L.push(x.taette===1?'Du slap forbi noget i sidste øjeblik én gang.':`Du slap forbi noget i sidste øjeblik ${x.taette} gange.`);
   if(x.dmg.body>1)L.push(`Karrosseriet tog ${Math.round(x.dmg.body)} % skade.`);
   if(x.win&&D.mode==='both'&&!leg){store.set();return ask('Første løb er dit',`<p>${L.join(' ')}</p><p>Nu venter landevejen.</p>`,[['Kør videre',()=>startRace(D,pink,1),'go']]);}
   const ven=udfKan(x)?udfFra(race,race.o.snap,race.mtime):null,s=settle(D,x,pink),rd=lisRaad(D,x),html=`<p>${L.join(' ')}</p>`+s.lines.map(l=>`<p>${l}</p>`).join('')+(rd?`<p class="raad"><strong>${LIS}:</strong> ${rd}</p>`:'');store.set();
@@ -148,7 +149,8 @@ function dial(h){const c=$('#dial').getContext('2d'),a0=Math.PI*.75,sp=Math.PI*1
   if(h.heat>0)arc(0,Math.min(1,h.heat),7,'#f0604f',204);
   const t=a0+sp*h.rev;c.strokeStyle='#e9e4d4';c.lineWidth=8;c.lineCap='round';c.beginPath();c.moveTo(220+Math.cos(t)*96,220+Math.sin(t)*96);c.lineTo(220+Math.cos(t)*176,220+Math.sin(t)*176);c.stroke();c.lineCap='butt';
   const F='"DIN Condensed","Avenir Next Condensed","Bahnschrift","Arial Narrow",sans-serif';c.textAlign='center';c.fillStyle='#e9e4d4';c.font='700 96px '+F;c.fillText(Math.round(h.v),220,236);c.font='600 25px '+F;c.fillStyle='#9fb0ae';c.fillText('km/t',220,266);c.fillStyle='#ffa62b';c.font='700 62px '+F;c.fillText(h.gear,220,344);
-  for(let i=0;i<h.nos;i++){c.fillStyle='#6bb5ff';c.fillRect(220-h.nos*13+i*26+3,366,20,12);} }
+  // nitro på lager. Den sidste plads fyldes af tætte overhalinger
+  const f=h.fyld||0,n=h.nos+(f>0?1:0),x=i=>220-n*13+i*26+3;c.fillStyle='#6bb5ff';for(let i=0;i<h.nos;i++)c.fillRect(x(i),366,20,12);if(f>0){c.fillRect(x(h.nos),366,20*Math.min(1,f),12);c.strokeStyle='#6bb5ff';c.lineWidth=2;c.strokeRect(x(h.nos)+1,367,18,10);} }
 // træthed: øjenlågene falder kort i, oftere jo mere træt man er
 function lids(){const k=race.o.tired||0,e=$('#lids');e.hidden=!k;if(!k)return;const T=8.5-2*k,u=(race.t+1.5)%T,L=.45+.15*k;e.style.setProperty('--l',u<L?Math.sin(u/L*Math.PI)*(.22+.09*k):0);}
 function hud(){const h=race.hud();laerBoks(h.laer);dial(h);lids();const p=x=>clamp(x,0,1)*100+'%';$('#prog .me').style.left=p(h.me);$('#prog .ri').hidden=h.ri==null;if(h.ri!=null)$('#prog .ri').style.left=p(h.ri);const fg=$('#fang');fg.hidden=!h.jagt;if(h.jagt){fg.querySelector('i').style.width=p(h.jagt.f);fg.classList.toggle('hot',h.jagt.f>.6);fg.querySelector('em').textContent=h.jagt.ude?`${h.jagt.ude} ude`:'';}const k=$('#prog .cop');k.hidden=!h.cop;if(h.cop)k.style.left=p(h.cop.x);
