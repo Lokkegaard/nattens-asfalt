@@ -8,7 +8,7 @@ const App={
   async hent(){
     if(this.spg){const s=this.spg;this.spg=null;s.prompt();try{await s.userChoice;}catch{}this.vis();return;}
     // på iPhone og iPad kan en side ikke selv åbne installationen, og appen får sit eget lager
-    ask('Installér som app',`<p>Tryk på <strong>Del</strong> i browseren, og vælg <strong>Føj til hjemmeskærm</strong>. Så får spillet sit eget ikon, fylder hele skærmen og kan køre uden net.</p>${store.get()?'<p>Appen har sit eget lager. Dit gemte spil bliver her i browseren, og i appen begynder du forfra.</p>':''}`,[['Luk',null,'go']]);},
+    ask('Installér som app',`<p>Tryk på <strong>Del</strong> i browseren, og vælg <strong>Føj til hjemmeskærm</strong>. Så får spillet sit eget ikon, fylder hele skærmen og kan køre uden net.</p>${store.get()?'<p>Appen har sit eget lager. Dit gemte spil følger ikke med af sig selv, men du kan flytte det med en kode: Gem det her, og vælg Hent et spil i appen.</p>':''}`,[['Luk',null,'go'],...(store.get()?[['Gem dit spil',()=>Flyt.gem()]]:[])]);},
   vis(){if(screen==='title'&&!race&&$('.title'))render();},
   start(){
     addEventListener('beforeinstallprompt',e=>{e.preventDefault();this.spg=e;this.vis();});

@@ -1,6 +1,6 @@
 // Gemmer spillet på enheden, så det også kan køre uden net. V og FILER skrives af build.mjs
-const V='e75e1491';
-const FILER=["style.css?v=e75e1491","js/data.js?v=e75e1491","js/sim.js?v=e75e1491","js/gl.js?v=e75e1491","js/atlas.js?v=e75e1491","js/faces.js?v=e75e1491","js/tegninger.js?v=e75e1491","js/cars.js?v=e75e1491","js/world.js?v=e75e1491","js/land.js?v=e75e1491","js/audio.js?v=e75e1491","js/econ.js?v=e75e1491","js/lade.js?v=e75e1491","js/minde.js?v=e75e1491","js/drag.js?v=e75e1491","js/road.js?v=e75e1491","js/chase.js?v=e75e1491","js/daglig.js?v=e75e1491","js/styring.js?v=e75e1491","js/start.js?v=e75e1491","js/udfordring.js?v=e75e1491","js/app.js?v=e75e1491","js/main.js?v=e75e1491","manifest.webmanifest","ikoner/ikon-32.png","ikoner/ikon-180.png","ikoner/ikon-192.png","ikoner/ikon-512.png"];
+const V='c6730b12';
+const FILER=["style.css?v=c6730b12","js/data.js?v=c6730b12","js/sim.js?v=c6730b12","js/gl.js?v=c6730b12","js/atlas.js?v=c6730b12","js/faces.js?v=c6730b12","js/tegninger.js?v=c6730b12","js/cars.js?v=c6730b12","js/world.js?v=c6730b12","js/land.js?v=c6730b12","js/audio.js?v=c6730b12","js/econ.js?v=c6730b12","js/lade.js?v=c6730b12","js/minde.js?v=c6730b12","js/drag.js?v=c6730b12","js/road.js?v=c6730b12","js/chase.js?v=c6730b12","js/daglig.js?v=c6730b12","js/styring.js?v=c6730b12","js/start.js?v=c6730b12","js/udfordring.js?v=c6730b12","js/flyt.js?v=c6730b12","js/app.js?v=c6730b12","js/main.js?v=c6730b12","manifest.webmanifest","ikoner/ikon-32.png","ikoner/ikon-180.png","ikoner/ikon-192.png","ikoner/ikon-512.png"];
 const NAVN='nattens-asfalt-',LAGER=NAVN+V;
 // siden og filerne skal være samme version, ellers virker spillet ikke uden net. Passer de ikke, prøver browseren igen senere
 self.addEventListener('install',e=>e.waitUntil((async()=>{

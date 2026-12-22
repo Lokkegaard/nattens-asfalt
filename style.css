@@ -102,5 +102,5 @@ button{touch-action:manipulation}#hud,#touch{user-select:none;-webkit-user-selec
 @media(max-height:520px) and (orientation:landscape){#laer{top:40px;padding:8px 12px;gap:4px;width:min(430px,62%)}#laer.duel{top:78px;left:6vw;transform:none;width:46%}#laer p{font-size:14px}#laer b{font-size:21px}#laer button{min-height:34px}}
 
 /* ---------- Udfordringer ---------- */
-.felt{display:flex;flex-direction:column;gap:5px;margin:12px 0;font-size:15px;color:var(--dim)}.felt input{font:inherit;font-size:17px;color:var(--bone);background:#0b1517;border:1px solid var(--line);border-radius:5px;padding:10px 12px;min-height:44px;width:100%;text-overflow:ellipsis}.felt input:focus-visible{outline:2px solid var(--sod);outline-offset:1px}
+.felt{display:flex;flex-direction:column;gap:5px;margin:12px 0;font-size:15px;color:var(--dim)}.felt textarea{resize:vertical;word-break:break-all}#ffejl{color:#ff8a76;min-height:1.4em}.felt input,.felt textarea{font:inherit;font-size:17px;color:var(--bone);background:#0b1517;border:1px solid var(--line);border-radius:5px;padding:10px 12px;min-height:44px;width:100%;text-overflow:ellipsis}.felt input:focus-visible{outline:2px solid var(--sod);outline-offset:1px}
 .udf{margin-top:12px;max-width:940px}.udf .row{gap:14px}.udf .row>div{flex:1;min-width:0}.udf small{color:var(--dim)}

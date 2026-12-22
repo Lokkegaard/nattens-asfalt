@@ -2,7 +2,9 @@
 
 Åbn `nattens-asfalt.html` i en browser. Ingen installation. Kræver en browser med WebGL2.
 
-På nettet kan spillet også installeres som app med sit eget ikon, og så kører det uden net. Brug `Installér som app` på forsiden eller under Valg. På iPhone og iPad: tryk på Del, og vælg Føj til hjemmeskærm. Der har appen sit eget lager, så et spil fra browseren følger ikke med.
+På nettet kan spillet også installeres som app med sit eget ikon, og så kører det uden net. Brug `Installér som app` på forsiden eller under Valg. På iPhone og iPad: tryk på Del, og vælg Føj til hjemmeskærm. Der har appen sit eget lager, så et spil fra browseren følger ikke med af sig selv.
+
+Under Valg kan du vælge `Flyt dit spil` og gemme fremgangen som en kode eller en tekstfil. På den anden enhed vælger du `Hent et spil` på forsiden eller under Valg. Dagens medaljer følger med, men ikke dit spøgelse. Det spil, der bliver erstattet, kan hentes tilbage samme sted.
 
 Bilerne er egne modeller af virkelige biltyper, uden logoer. Effekt og vægt er omtrentlige. Bilproducenterne har ingen forbindelse til spillet.
 
@@ -90,6 +92,7 @@ De fleste landevejsløb køres i mørke, resten ved solopgang. Kortet på træff
 - `js/drag.js` og `js/road.js`: duel og landevejsløb
 - `js/chase.js`: politijagten. `FANG` styrer sværhedsgraden: hvor hurtigt måleren fyldes, og hvor stærke og opmærksomme patruljevognene er
 - `js/audio.js`: al lyd. Hver bils motor står i `ENG` øverst: antal tændinger og deres rytme, omdrejninger, udstødningens klang, turbo og knald
+- `js/flyt.js`: flytning af spillet mellem enheder. `tjek` afviser koder med forkert indhold. Skift `FLYTV`, hvis formatet ændres
 - `js/app.js`: installation som app. `manifest.webmanifest` er navn, farver og ikoner, og billederne ligger i `ikoner`. `del.jpg` vises, når linket deles
 - `sw.js`: gemmer spillet på enheden. Med net hentes altid den nyeste version. Tilføjer du en fil, der ikke står i `index.html`, skal den også i `net` i `build.mjs`
 - `js/main.js`: skærme, styring
