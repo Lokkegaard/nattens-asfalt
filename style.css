@@ -81,6 +81,7 @@ button{touch-action:manipulation}#hud,#touch{user-select:none;-webkit-user-selec
 .valg{margin-bottom:16px}.valg button{min-width:104px}
 .pad :focus{outline:3px solid var(--sod);outline-offset:3px}.pad #touch{display:none}.pad button.go:focus{outline-color:var(--bone)}
 @media(pointer:coarse){.pad #keys{display:flex}#touch button{min-height:72px;font-size:16px}#touch.kn button{font-size:15px}#touch.kn div:first-child button{font-size:30px}#touch.kn div:first-child{flex:0 0 40%}#touch.dr .stor{flex:1.6}#touch button:active{background:#3a5357}}
+@media(min-width:861px){#top{padding-top:calc(10px + env(safe-area-inset-top))}#ui{top:calc(65px + env(safe-area-inset-top))}}
 @media(max-width:860px){#top{height:calc(96px + env(safe-area-inset-top));padding-top:calc(6px + env(safe-area-inset-top))}#ui{top:calc(96px + env(safe-area-inset-top))}}
 /* telefon på tværs: smal bjælke øverst og panelet ved siden af bilen */
 @media(max-height:520px) and (orientation:landscape){

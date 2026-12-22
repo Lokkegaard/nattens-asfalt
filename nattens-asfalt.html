@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Nattens Asfalt</title><style>
+<title>Nattens Asfalt</title>
+<meta name="description" content="Gør en træt bil hurtig, og kør om kap gennem havnebyen. Gratis bilspil i browseren.">
+<meta name="theme-color" content="#0b1517">
+<style>
 :root{--ink:#0b1517;--panel:#12201f;--panel:#122124;--line:#2a3f43;--bone:#e9e4d4;--dim:#9fb0ae;--sod:#ffa62b;--red:#f0604f;--ok:#6fd09b;
  --disp:"DIN Condensed","Avenir Next Condensed","Bahnschrift","Roboto Condensed","Arial Narrow",sans-serif;--text:"Avenir Next","Segoe UI",system-ui,sans-serif;color-scheme:dark}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -84,6 +87,7 @@ button{touch-action:manipulation}#hud,#touch{user-select:none;-webkit-user-selec
 .valg{margin-bottom:16px}.valg button{min-width:104px}
 .pad :focus{outline:3px solid var(--sod);outline-offset:3px}.pad #touch{display:none}.pad button.go:focus{outline-color:var(--bone)}
 @media(pointer:coarse){.pad #keys{display:flex}#touch button{min-height:72px;font-size:16px}#touch.kn button{font-size:15px}#touch.kn div:first-child button{font-size:30px}#touch.kn div:first-child{flex:0 0 40%}#touch.dr .stor{flex:1.6}#touch button:active{background:#3a5357}}
+@media(min-width:861px){#top{padding-top:calc(10px + env(safe-area-inset-top))}#ui{top:calc(65px + env(safe-area-inset-top))}}
 @media(max-width:860px){#top{height:calc(96px + env(safe-area-inset-top));padding-top:calc(6px + env(safe-area-inset-top))}#ui{top:calc(96px + env(safe-area-inset-top))}}
 /* telefon på tværs: smal bjælke øverst og panelet ved siden af bilen */
 @media(max-height:520px) and (orientation:landscape){
@@ -2262,7 +2266,7 @@ const Styr={
   guide(kun){const N=Pad.navne,L=enhed==='pad'?[['Landevej',`Styrekryds eller pind: skift bane. ${N[5]}: gear. ${N[0]}: hop. ${N[1]}: brems. ${N[2]}: nitro.`],['Duel',`${N[7]}: gas. ${N[0]}: kobling og gear. ${N[2]}: nitro.`],['Menuer',`${N[Pad.ja]}: vælg. ${N[Pad.nej]}: tilbage. ${N[4]} og ${N[5]}: skift side. Højre pind: drej bilen og rul.`]]:enhed==='touch'?[['Landevej',Valg.koer==='swipe'?'Swipe til siden: skift bane. Op: hop. Ned: brems. Tryk: gear.':'Brug knapperne. Swipe virker også.'],['Duel','Hold gas, og tryk på gear. Du kan også holde på venstre side af skærmen og trykke på højre.']]:[['Landevej','← →: skift bane. Mellemrum: gear. ↑: hop. ↓: brems. N: nitro.'],['Duel','→: gas. Mellemrum: kobling og gear. N: nitro.'],['Pause','Esc eller P.']];
     L[0][1]+=' Lig tæt bag en bil for at få fart. Skift bane i sidste øjeblik for at fylde nitro på.';
     return L.filter(q=>!kun||q[0]===kun).map(([a,b])=>`<p class="dim"><strong>${a}.</strong> ${b}</p>`).join('');},
-  valg(){if(dlg.open)return;ask('Valg',this.raekker()+this.guide(),[['Luk',null,'go'],...(G0&&!race?[['Kør prøveturen',()=>{const s=screen;proevetur(()=>show(s));}]]:[])]);},
+  valg(){if(dlg.open)return;ask('Valg',this.raekker()+this.guide(),[['Luk',null,'go'],...(App.kan()&&!race?[['Installér som app',()=>App.hent()]]:[]),...(G0&&!race?[['Kør prøveturen',()=>{const s=screen;proevetur(()=>show(s));}]]:[])]);},
 
   pause(){if(!race||race.ended||race.finished||dlg.open)return;pauset=true;klar=0;for(const k in held)held[k]=false;Snd.ctx?.suspend();
     const b=[['Fortsæt',()=>this.videre(),'go']];if(race.igen)b.push(['Start forfra',()=>{const f=race.igen;this.slip();f();}]);b.push([race.igen?'Stop':'Giv op',()=>this.opgiv()]);
@@ -2488,6 +2492,26 @@ const udfStand=q=>q.bedst==null?'Ikke kørt endnu':q.bedst<q.ms?`<strong class="
 function udfBoks(){const L=UDF.get().L;if(!L.length)return'';return `<section class="dist"><h3>Udfordringer</h3><p class="dim">Løb, du har fået af venner. De koster hverken penge eller en nat.</p><div class="udf">${L.map((q,i)=>`<div class="row"><div><strong>${esc(q.navn)}</strong> ${sec(q.ms/1000)}<br><small>${esc(q.hvad)}</small></div><span>${udfStand(q)}</span><button data-a="udf:${i}">Kør</button></div>`).join('')}</div></section>`;}
 addEventListener('hashchange',()=>{if(!race&&!dlg.open)udfStart();});
 </script><script>
+/* ---------- Spillet som app: installation og lager til brug uden net (sw.js) ---------- */
+const App={
+  spg:null, // browserens eget tilbud om at installere
+  inde:()=>matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches||navigator.standalone===true,
+  ios:()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1,
+  paaNet:()=>/^https?:$/.test(location.protocol)&&!!document.querySelector('link[rel=manifest]'),
+  kan(){return this.paaNet()&&!this.inde()&&!!(this.spg||this.ios());},
+  async hent(){
+    if(this.spg){const s=this.spg;this.spg=null;s.prompt();try{await s.userChoice;}catch{}this.vis();return;}
+    // på iPhone og iPad kan en side ikke selv åbne installationen, og appen får sit eget lager
+    ask('Installér som app',`<p>Tryk på <strong>Del</strong> i browseren, og vælg <strong>Føj til hjemmeskærm</strong>. Så får spillet sit eget ikon, fylder hele skærmen og kan køre uden net.</p>${store.get()?'<p>Appen har sit eget lager. Dit gemte spil bliver her i browseren, og i appen begynder du forfra.</p>':''}`,[['Luk',null,'go']]);},
+  vis(){if(screen==='title'&&!race&&$('.title'))render();},
+  start(){
+    addEventListener('beforeinstallprompt',e=>{e.preventDefault();this.spg=e;this.vis();});
+    addEventListener('appinstalled',()=>{this.spg=null;this.vis();});
+    if(this.inde())navigator.storage?.persist?.().catch(()=>{}); // bed browseren om ikke at rydde det gemte spil
+    if(this.paaNet())navigator.serviceWorker?.register('sw.js').catch(()=>{});}
+};
+App.start();
+</script><script>
 // Spillets tilstand, økonomi, skærme og løkke.
 const $=s=>document.querySelector(s), kr=n=>Math.round(n).toLocaleString('da-DK')+' kr.', sec=t=>t.toFixed(2).replace('.',',')+' s';
 const cv=$('#cv'),GL=World.init(cv),dlg=$('#dlg'),KEY='nattens-asfalt-2';
@@ -2519,7 +2543,7 @@ function advice(c){const {stay,swap}=paths(c),b=bestPart(c),win=swap&&swap.r>sta
 function spec(c){const m=MODELS[c.model],s=stats(c,false),q=quarter(c);return `<div class="spec"><div><b>${Math.round(s.P/735.5/.88)}</b>hestekræfter</div><div><b>${Math.round(s.mass)}</b>kg</div><div><b>${q.t.toFixed(1).replace('.',',')}</b>sek. på 402 m</div><div><b>${Math.round(s.mu*100)}</b>vejgreb</div><div><b>${Math.round(s.top*3.6)}</b>km/t gearing</div><div><b>${m.ev?'El':m.gears+' gear'}</b>drivlinje</div></div>`;}
 function render(){
   const u=$('#ui'),c=G0&&my(); if(screen!=='title')topbar();
-  if(screen==='title'){const sv=store.get();u.innerHTML=`<div class="title"><h1>Nattens Asfalt</h1><p>Køb en træt bil for dine sidste penge. Gør den hurtig. Kør om kap gennem havnebyen, til kun Vesper er tilbage.</p><div class="btns">${sv?'<button class="go" data-a="load">Fortsæt</button>':''}<button class="${sv?'':'go'}" data-a="new">Nyt spil</button>${(q=>q?`<button data-a="udf:0">Kør mod ${esc(q.navn)}</button>`:'')(UDF.get().L[0])}</div></div>`;return;}
+  if(screen==='title'){const sv=store.get();u.innerHTML=`<div class="title"><h1>Nattens Asfalt</h1><p>Køb en træt bil for dine sidste penge. Gør den hurtig. Kør om kap gennem havnebyen, til kun Vesper er tilbage.</p><div class="btns">${sv?'<button class="go" data-a="load">Fortsæt</button>':''}<button class="${sv?'':'go'}" data-a="new">Nyt spil</button>${(q=>q?`<button data-a="udf:0">Kør mod ${esc(q.navn)}</button>`:'')(UDF.get().L[0])}${App.kan()?'<button data-a="app">Installér som app</button>':''}</div></div>`;return;}
   if(screen==='garage'){u.innerHTML=c?`<div class="name"><h1>${MODELS[c.model].name}</h1><p>${tagK(rating(c))} Værdi ca. ${kr(value(c))}${c.arv?' Ladefund':''}</p></div>
    <div class="cars">${G0.cars.length>1?G0.cars.map((k,i)=>`<button data-a="act:${i}" aria-pressed="${i===G0.act}">${MODELS[k.model].name} <small>${rating(k)}</small></button>`).join(''):''}</div>
    <div class="side">${skridtBoks()}<div class="goal"><small>Næste mål${season()>1?`, sæson ${season()}`:''}</small><p>${goal()}</p>${G0.won.vesper?'':bar(rep(topD()),1)}</div>${revBoks()}${tipBoks()}${dagTip()}${c.lade?ladeBoks(c):''}${spec(c)}
@@ -2555,6 +2579,7 @@ dlg.addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b){cons
 
 /* ---------- Handlinger ---------- */
 const ACT={
+  app(){App.hent();},
   new(){const go=()=>{G0=fresh();tab=null;restock();rollOffers();show('garage');velkommen();};store.get()?ask('Nyt spil?','<p>Dit gemte spil bliver slettet.</p>',[['Start forfra',go,'go'],['Fortryd']]):go();},
   load(){G0=migrate(store.get());tab=null;if(G0.stale||!G0.offers.length){delete G0.stale;restock();rollOffers();}Snd.mute(G0.muted);show('garage');},
   go(s){if(s==='lade'){World.orbit=0;World.maal=null;World.dugT=-1e9;}show(s);},

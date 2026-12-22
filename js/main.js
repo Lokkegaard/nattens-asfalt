@@ -29,7 +29,7 @@ function advice(c){const {stay,swap}=paths(c),b=bestPart(c),win=swap&&swap.r>sta
 function spec(c){const m=MODELS[c.model],s=stats(c,false),q=quarter(c);return `<div class="spec"><div><b>${Math.round(s.P/735.5/.88)}</b>hestekræfter</div><div><b>${Math.round(s.mass)}</b>kg</div><div><b>${q.t.toFixed(1).replace('.',',')}</b>sek. på 402 m</div><div><b>${Math.round(s.mu*100)}</b>vejgreb</div><div><b>${Math.round(s.top*3.6)}</b>km/t gearing</div><div><b>${m.ev?'El':m.gears+' gear'}</b>drivlinje</div></div>`;}
 function render(){
   const u=$('#ui'),c=G0&&my(); if(screen!=='title')topbar();
-  if(screen==='title'){const sv=store.get();u.innerHTML=`<div class="title"><h1>Nattens Asfalt</h1><p>Køb en træt bil for dine sidste penge. Gør den hurtig. Kør om kap gennem havnebyen, til kun Vesper er tilbage.</p><div class="btns">${sv?'<button class="go" data-a="load">Fortsæt</button>':''}<button class="${sv?'':'go'}" data-a="new">Nyt spil</button>${(q=>q?`<button data-a="udf:0">Kør mod ${esc(q.navn)}</button>`:'')(UDF.get().L[0])}</div></div>`;return;}
+  if(screen==='title'){const sv=store.get();u.innerHTML=`<div class="title"><h1>Nattens Asfalt</h1><p>Køb en træt bil for dine sidste penge. Gør den hurtig. Kør om kap gennem havnebyen, til kun Vesper er tilbage.</p><div class="btns">${sv?'<button class="go" data-a="load">Fortsæt</button>':''}<button class="${sv?'':'go'}" data-a="new">Nyt spil</button>${(q=>q?`<button data-a="udf:0">Kør mod ${esc(q.navn)}</button>`:'')(UDF.get().L[0])}${App.kan()?'<button data-a="app">Installér som app</button>':''}</div></div>`;return;}
   if(screen==='garage'){u.innerHTML=c?`<div class="name"><h1>${MODELS[c.model].name}</h1><p>${tagK(rating(c))} Værdi ca. ${kr(value(c))}${c.arv?' Ladefund':''}</p></div>
    <div class="cars">${G0.cars.length>1?G0.cars.map((k,i)=>`<button data-a="act:${i}" aria-pressed="${i===G0.act}">${MODELS[k.model].name} <small>${rating(k)}</small></button>`).join(''):''}</div>
    <div class="side">${skridtBoks()}<div class="goal"><small>Næste mål${season()>1?`, sæson ${season()}`:''}</small><p>${goal()}</p>${G0.won.vesper?'':bar(rep(topD()),1)}</div>${revBoks()}${tipBoks()}${dagTip()}${c.lade?ladeBoks(c):''}${spec(c)}
@@ -65,6 +65,7 @@ dlg.addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b){cons
 
 /* ---------- Handlinger ---------- */
 const ACT={
+  app(){App.hent();},
   new(){const go=()=>{G0=fresh();tab=null;restock();rollOffers();show('garage');velkommen();};store.get()?ask('Nyt spil?','<p>Dit gemte spil bliver slettet.</p>',[['Start forfra',go,'go'],['Fortryd']]):go();},
   load(){G0=migrate(store.get());tab=null;if(G0.stale||!G0.offers.length){delete G0.stale;restock();rollOffers();}Snd.mute(G0.muted);show('garage');},
   go(s){if(s==='lade'){World.orbit=0;World.maal=null;World.dugT=-1e9;}show(s);},
