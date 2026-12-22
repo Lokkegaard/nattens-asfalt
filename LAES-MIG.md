@@ -21,6 +21,8 @@ Ligger du lige bag en anden bil, kommer du i dens kølvand: du trækker hurtiger
 
 Undervejs er der en eller to genveje til højre. Tavler og gule pile viser, hvor de begynder. Hold i højre bane, og skift til højre en gang til, så er du på en smal sidevej med to baner og flere forhindringer, hvor du kommer 22 % hurtigere frem. Den fører selv tilbage på vejen. Rivalen vælger også, og de dygtige tager den oftest. Politibilen bliver på hovedvejen. Meget korte løb og politijagter har ingen genveje. `GENV` i `js/road.js` styrer det, og `genvejMesh` i `js/world.js` tegner dem.
 
+På de farlige steder ligger der ting, du kan samle op: over en bom, lige bag en forhindring eller klemt ind på genvejen. En blå flaske giver én nitro, og et grønt bundt giver 4 % af løbets præmie, dog mindst 100 kr. Pengene er kun dine, hvis du når i mål. Rivalen kan snuppe en flaske før dig. I dagens løb og i udfordringer er der kun flasker. `TING` i `js/road.js` styrer det.
+
 Rivalerne på landevejen laver færre fejl, jo dygtigere de er. Er de bagud, presser de bilen til det yderste, og har de et stort forspring, kører de mere sikkert. `KOER` i `js/road.js` styrer det hele.
 
 I en politijagt er der ingen rival. Patruljevogne kommer i bølger, og du skal nå over jernbanen, før toget spærrer for dem. Ligger de tæt på, fyldes den blå måler, og er den fuld, er du taget. En vogn i dit kølvand kan ikke se forhindringerne, så et baneskift i sidste øjeblik får den til at køre galt. Skub en vogn væk for at tømme noget af måleren. Undervejs er der vejspærringer og sømmåtter, som du kan hoppe over.
@@ -75,7 +77,7 @@ De fleste landevejsløb køres i mørke, resten ved solopgang. Kortet på træff
 
 ## Ret i spillet
 - `js/start.js`: prøveturen, de første skridt og Lis' råd. `OEVE` er trinnene på landevejen, `SKRIDT` er skridtene i garagen
-- `js/udfordring.js`: udfordringer til venner. `udfKode` er formatet i linket. Skift `UDFV`, hvis det ændres. Links fra version 1 køres uden genveje (`gv`)
+- `js/udfordring.js`: udfordringer til venner. `udfKode` er formatet i linket. Skift `UDFV`, hvis det ændres. `gv` fortæller, om banen har genveje og ting på vejen, så gamle links kan køres som før
 - `js/styring.js`: controller, telefonknapper, pause, vibration og valg
 - `js/daglig.js`: dagens løb og spøgelsesbilen. `MEDALJE` styrer tider og præmier, `dagens` vælger bil og vejr, og `dagRef` finder den bedst mulige tid. Skift `REFV`, hvis bilernes fart eller banerne ændres
 - `js/minde.js`: rivalernes hukommelse. `MINDE` er replikkerne og sindet, `REV` og `OPG` styrer revancher og tuning

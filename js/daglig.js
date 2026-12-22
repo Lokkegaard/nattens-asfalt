@@ -3,7 +3,7 @@
 const DAGKEY='nattens-asfalt-dag', OPT=12; // der gemmes en position for hvert 12. tidsskridt, altså ti i sekundet
 // medaljer: [navn, tid i forhold til den bedst mulige kørsel, penge]. Ekko kører præcis på grænsen til sølv
 const MEDALJE=[['Bronze',1.15,1500],['Sølv',1.05,3000],['Guld',1.02,5000]];
-const REFV=3; // skift tallet, når bilernes fart eller banerne ændres, så dagens bedste tid regnes ud igen
+const REFV=4; // skift tallet, når bilernes fart eller banerne ændres, så dagens bedste tid regnes ud igen
 const froe=n=>{let s=(Math.imul(n+11,48271)^0x5bd1e995)>>>0;return()=>{s=s+0x6d2b79f5>>>0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};};
 // kører f med faste tilfældige tal, så den samme bane kan laves igen. stille: uden lyd
 const medFroe=(n,f)=>{const q=Math.random;Math.random=froe(n);try{return f();}finally{Math.random=q;}};
@@ -16,7 +16,8 @@ function dagens(nr=dagNr()){const K=Object.keys(MODELS),r=froe(nr),model=K[nr*7%
 class DagRace extends RoadRace{
   constructor(o){ // banens forhindringer trækkes med datoen som startværdi
     medFroe(o.nr+(o.j||0)*7919,()=>super(o));
-    this.S.fro=1+o.nr%9999;this.r.x=-1e6;this.spor=[];this.n=0;this.sg=o.spor||null;this.gh=null;if(this.sg)this.spoeg(); }
+    this.S.fro=1+o.nr%9999;if(this.ting)this.ting=this.ting.filter(q=>q.type==='nitro'); // bilen er til låns, så der er ingen penge at hente
+    this.r.x=-1e6;this.spor=[];this.n=0;this.sg=o.spor||null;this.gh=null;if(this.sg)this.spoeg(); }
   // i stedet for en rival: optag bilen, og flyt spøgelset
   drive(){ this.optag();if(this.sg)this.spoeg(); }
   spoeg(){ const A=this.sg.a,N=A.length/3,u=this.n/OPT/(this.sg.k||1),i=clamp(Math.floor(u),0,N-2),f=u-i,g=j=>A[i*3+j]+(A[i*3+3+j]-A[i*3+j])*(j?Math.min(1,f):f),x=g(0)/10,lat=g(1)/20;

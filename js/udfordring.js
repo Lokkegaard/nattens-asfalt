@@ -1,5 +1,5 @@
 // Udfordr en ven: hele løbet (bane, bil, vejr og spøgelse) ligger i selve linket efter #u=. Der er ingen server
-const UDFKEY='nattens-asfalt-udf', UDFHJEM='https://lokkegaard.github.io/nattens-asfalt/', UDFV=2; // UDFV: skift tallet, hvis formatet ændres. Links fra version 1 har ingen genveje, men kan stadig køres
+const UDFKEY='nattens-asfalt-udf', UDFHJEM='https://lokkegaard.github.io/nattens-asfalt/', UDFV=2; // UDFV: skift tallet, hvis formatet ændres. Links fra version 1 har ingen genveje, men kan stadig køres. gv: 0 uden genveje, 1 med genveje, 2 også med ting på vejen
 const UDELE=['motor','turbo','daek','vaegt','gear','nitro'], XPTRIN=[0,3,9,18,30];
 
 /* ---------- Pakning: en lille aritmetisk koder, der lærer undervejs. Et løb på et minut fylder få hundrede tegn ---------- */
@@ -35,7 +35,7 @@ const navnRen=s=>String(s||'').replace(/[^\p{L}\p{N} .'-]/gu,'').replace(/\s+/g,
 
 /* ---------- Løbene ---------- */
 const udfBil=U=>Object.assign(newCar(U.model,{color:U.color,up:U.up,engine:U.engine,tires:U.tires,bodyc:U.bodyc}),{gearing:U.gearing/10,xp:XPTRIN[U.rut]});
-const udfO=(U,x={})=>{const me=udfBil(U);return{nr:U.nr,me,rival:{name:U.navn,car:me,skill:(U.skill??620)/1000},wet:!!U.wet,night:!!U.night,heat:0,tired:U.tired,km:U.km/100,gv:U.gv?1:0,d:U.d,spor:{a:U.a,ms:U.ms},onEnd(){},...x};};
+const udfO=(U,x={})=>{const me=udfBil(U);return{nr:U.nr,me,rival:{name:U.navn,car:me,skill:(U.skill??620)/1000},wet:!!U.wet,night:!!U.night,heat:0,tired:U.tired,km:U.km/100,gv:U.gv,d:U.d,spor:{a:U.a,ms:U.ms},onEnd(){},...x};};
 const baneTjek=r=>[Math.round(r.S.finish+r.ob.reduce((a,q)=>a+q.x,0)/50+r.tr.reduce((a,q)=>a+q.at,0)/50),r.ob.length*40+r.tr.length];
 const udfTjek=U=>stille(()=>baneTjek(new DagRace(udfO(U,{spor:null}))));
 // duel mod et spor. Spøgelset kører fra grønt lys, uanset hvornår du selv kommer af sted
@@ -50,7 +50,7 @@ class UdfDuel extends DragRace{
 const UDF={get(){let g=null;try{g=JSON.parse(localStorage.getItem(UDFKEY));}catch{}return{navn:'',L:[],...g};},set(g){try{localStorage.setItem(UDFKEY,JSON.stringify(g));}catch{}}};
 // laver en udfordring af et løb, der lige er kørt. o er løbets opsætning, bil er bilen, som den var ved start
 function udfFra(r,bil,ms){const o=r.o,drag=r instanceof DragRace,U={drag:drag?1:0,navn:'',model:bil.model,color:bil.color,up:Object.fromEntries(UDELE.map(k=>[k,bil.up[k]||0])),gearing:Math.round((bil.gearing||0)*10),engine:Math.round(bil.engine),tires:Math.round(bil.tires),bodyc:Math.round(bil.bodyc),rut:rutine(bil),d:o.d||0,wet:o.wet?1:0,tired:o.tired||0,ms:Math.round(ms*1000),a:r.spor,N:r.spor.length/(drag?1:3)};
-  if(!drag){Object.assign(U,{nr:o.nr+(o.j||0)*7919,km:Math.round(o.km*100),night:o.night?1:0,skill:Math.round(o.rival.skill*1000),gv:o.gv===0?0:1});[U.tjek,U.antal]=baneTjek(r);}return U;}
+  if(!drag){Object.assign(U,{nr:o.nr+(o.j||0)*7919,km:Math.round(o.km*100),night:o.night?1:0,skill:Math.round(o.rival.skill*1000),gv:o.gv??2});[U.tjek,U.antal]=baneTjek(r);}return U;}
 // kan løbet, der lige er slut, sendes videre?
 const udfKan=x=>!!(race&&race.o.snap&&race.spor&&race.mtime!=null&&!x.foul&&!x.opgav);
 const udfSted=()=>/^https?:$/.test(location.protocol)&&!/^(localhost|127\.|\[)/.test(location.hostname)?location.origin+location.pathname:UDFHJEM;

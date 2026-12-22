@@ -1349,6 +1349,8 @@ const World={
       for(let i=0;i<8;i++){const a=16+i*14;hjul(a,a+13);const k=r();if(k<.7)for(const z of[a+3.3,a+9.7]){m.x=M4.trs([0,.95,z],Math.PI/2);Props.stak(m,0,0,0,pickR(CONT,r));m.x=null;}else{m.mat('#8d949a',.45,.4);m.lathe([0,2.35,a+.5],[0,0,1],[[0,0],[0,1.1],[.5,1.4],[11.5,1.4],[12,1.1],[12,0]],16);m.mat('#d8a12c',.6);m.lathe([0,2.35,a+6],[0,0,1],[[0,1.42],[.8,1.42]],16);}}}),
     arm:f(m=>{for(let i=0;i<7;i++){m.mat(i%2?'#f3ead2':'#d23a26',.7);m.box(0,0,.45+i*.8,.12,.16,.8);}m.mat('#3a3f44',.7);m.box(0,0,-.5,.3,.4,.9);m.mat([1,.12,.06],.5,0,4);m.box(0,.14,5.7,.16,.16,.16);}),
     bom:f(m=>{m.mat('#5a3b26',.8,-8);for(const s of[-1,1]){m.box(0,.19,s*1.12,.5,.10,.12);m.box(0,.2,s*1.12,.10,.42,.12);}for(let i=0;i<7;i++){m.mat(i%2?'#f3ead2':'#d23a26',.7);m.box(-.06,.31,-1.2+i*.4,.07,.22,.4);}for(const s of[-1,1]){m.mat([1,.55,.12],.5,0,4);m.box(-.04,.50,s*1.15,.14,.14,.14);}}),
+    flaske:f(m=>{m.mat('#1f6fe0',.3,.4,.5);m.lathe([0,-.52,0],[0,1,0],[[0,0],[0,.22],[.05,.26],[.72,.26],[.88,.17],[.95,.09]],14);m.mat('#eef2f4',.5,0,.5);m.cyl([0,-.22,0],[0,1,0],.268,.26,14);m.mat('#c9d0d4',.3,.7);m.cyl([0,.42,0],[0,1,0],.08,.13,8);m.box(0,.58,0,.26,.07,.09);}),
+    sedler:f(m=>{for(let k=0;k<3;k++){m.mat(k===1?'#4fb06a':'#3b9657',.7,0,.35);m.box((k-1)*.13,0,0,.11,.52,.98);}m.mat('#f3ead2',.6,0,.4);m.box(0,0,0,.41,.54,.22);m.mat('#d9f2dc',.6,0,.5);for(const s of[-1,1])m.box(s*.19,0,.33,.02,.24,.18),m.box(s*.19,0,-.33,.02,.24,.18);}),
     container:f(m=>{Props.container(m,0,.12,0,'#2c5f74');m.mat('#d8a12c',.7);for(let i=0;i<5;i++)m.box(-3.09,.45+i*.5,0,.05,.22,2.1);m.mat([1,.3,.12],.5,0,4);for(const s of[-1,1])m.box(-3.12,2.5,s*.95,.08,.16,.22);}),
     halm:f(m=>{m.mat('#d0a04a',.95,-8);for(const s of[-1,1])m.lathe([-1.1,.62,s*.62],[1,0,0],[[0,0],[0,.6],[2.2,.6],[2.2,0]],12);m.lathe([-1.1,1.55,0],[1,0,0],[[0,0],[0,.55],[2.2,.55],[2.2,0]],12);m.mat('#7d5a26',.9);for(const p of[[.62,-.62],[.62,.62],[1.55,0]])m.lathe([-1.12,p[0],p[1]],[1,0,0],[[0,.22],[.0,.12],[.01,.12]],10);m.mat('#d23a26',.7);m.box(-1.2,1.55,0,.05,.34,.34);}),
     kasser:f(m=>{Props.crate(m,0,0,-.62,1.1);Props.crate(m,.1,0,.55,1.0,'#8a6a45');Props.crate(m,0,1.08,-.1,.85,'#b8874a');m.x=M4.trs([-.6,0,0],Math.PI/2);for(const z of[-.62,.55]){m.mat('#4c331f',.8);m.box(z,.5,0,.9,.07,.04);}m.x=null;m.mat([1,.16,.06],.5,0,4);m.box(-.35,2.0,-.1,.16,.16,.16);})};},
@@ -1360,7 +1362,7 @@ const World={
     const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,j=calm?0:r.shake*.35+(me.nosT>0?.03:0),items=[];
     // 2.5D: lang linse højt bag bilen, som en modelbane. Er politiet tæt på, trækker kameraet op og tilbage, så de kan ses
     const cp=r.cop,near=cp&&cp.state===1&&me.x-cp.x<32||r.kam!=null||r.cops?.some(c=>c.state===3&&c.fall<1.1&&me.x-c.x<30)?1:0;r.cq=(r.cq??0)+(near-(r.cq??0))*.05;const q=r.cq,mx=(a,b)=>a+(b-a)*q;
-    r.vz=(r.vz??0)+(me.v+(me.nosT>0?14:0)-(r.vz??0))*.04;const D=mx(24,29)+r.vz*.03,fo=(tall?.92:.45)+(calm?0:r.vz*.0007)+q*.05,ky=yAt(S,mx0),hy=r.kam!=null?0:Math.max(0,me.y-ky);const kl=Math.min(me.lat,5)*(tall?.62:.5)+clamp(me.lat-5,0,4.6)*(tall?1.2:1.33)+Math.max(0,me.lat-9.6)*(tall?.85:.75);r.cl=r.cl==null?me.lat:r.cl+(kl-r.cl)*.12;
+    r.vz=(r.vz??0)+(me.v+(me.nosT>0?14:0)-(r.vz??0))*.04;const D=mx(24,29)+r.vz*.03,fo=(tall?.92:.45)+(calm?0:r.vz*.0007)+q*.05,ky=yAt(S,mx0),hy=r.kam!=null?0:Math.max(0,me.y-ky);const kl=Math.min(me.lat,5)*(tall?.62:.5)+clamp(me.lat-5,0,4.6)*(tall?1.2:1.33)+Math.max(0,me.lat-9.6)*(tall?.9:1.05);r.cl=r.cl==null?me.lat:r.cl+(kl-r.cl)*.12;
     const e0=this.at(S,mx0-D,r.cl),t0=this.at(S,mx0+18,r.cl*.9),e=[e0.p[0],Math.max(e0.p[1]+6,ky+mx(7.9,11.6))+hy*.2+rnd(-j,j),e0.p[2]+rnd(-j,j)],fl=Math.hypot(t0.p[0]-e[0],t0.p[2]-e[2]),t=[t0.p[0],e[1]-fl*Math.tan(mx(tall?.20:.17,tall?.27:.245))+clamp((yAt(S,mx0+45)-ky)*.35,-1.5,1.5),t0.p[2]],cam={e,t,fov:fo,d:Math.hypot(fl,e[1]-t[1]),near:10.5,ox:0,oy:0,roll:calm?0:-(t0.h-e0.h)*.07};s.cam(e,t);
     const c0=Math.floor((mx0/5+32)/this.CH),n=this.rm.ch.length;for(let i=Math.max(0,c0-1);i<=Math.min(n-1,c0+9);i++){const[g,m]=this.rm.ch[i];items.push({mesh:g,m:ID},{mesh:m,m:ID,cast:i<=c0+1&&!(nat&&S.d>3)});}
     items.push({mesh:this.rm.far,m:ID},{mesh:this.rm.sea,m:M4.trs([e[0],0,e[2]]),ground:1});
@@ -1395,6 +1397,9 @@ const World={
     const O=this.obMesh();for(const q of r.ob){if(!see(q.x)&&!(q.hit&&dz(q.x)>11))continue;if(q.type==='spaer'){if(dz(q.x)<330)patr({...pv},q.x+(q.hit?q.kick*.5*(1-Math.exp(-q.fall*2)):0),q.lat+(q.hit?q.side*2.6*(1-Math.exp(-q.fall*3)):0),{yaw:q.yaw+(q.hit?q.side*2.4*(1-Math.exp(-q.fall*2.5)):0)},q.lat);continue;}if(q.hit&&q.fall>1.4)continue;const f=this.at(S,q.x,q.lat);let M;if(q.hit){const k=q.fall,u=q.type==='container'?.25:1,g=this.at(S,q.x+q.kick*.8*k*u,q.lat+q.side*k*6*u);M=M4.mul(M4.trs([g.p[0],g.p[1]+Math.max(0,5.5*k-7*k*k)*u,g.p[2]],g.h+k*3*q.side*u),M4.trs([0,0,0],0,-k*5*u,k*3*u));}else M=M4.trs(f.p,f.h,f.s);items.push({mesh:O[q.type],m:M,cast:dz(q.x)<60});if(nat&&!q.hit){ // advarselslygter: gule, når man kan hoppe over, røde, når man skal uden om
         const c=q.lav?[1.5,.80,.10]:[1.7,.16,.06],k=1+Math.min(2.2,dz(q.x)/110);for(const z of[-1.1,1.1]){const p=M4.point(M,[-q.hl-.1,q.top+.14,z]);gl(p,.16*k,c);gl(p,.50*k,V3.mul(c,.20));}}
       if(!q.hit)s.flat([f.p[0],f.p[1]+.05,f.p[2]],[M[0],M[1],M[2]],[M[8],M[9],M[10]],q.hl*1.25,1.7,[0,0,0],.5);}
+    // ting på vejen: de svæver, drejer langsomt og flyver op, når de bliver taget
+    for(const q of r.ting||[]){const u=q.tag==null?0:(r.t-q.tag)/.45;if(u>=1||q.riv||!see(q.x)&&u===0)continue;const f=this.at(S,q.tag!=null?me.x+1:q.x,q.lat),n=q.type==='nitro',p=[f.p[0],f.p[1]+(q.h?1.75:.95)+(calm?0:Math.sin(r.t*3+q.x)*.07)+u*2.6,f.p[2]],c=n?[.10,.42,1.5]:[.12,1.0,.30],k=1+Math.min(1.6,Math.max(0,dz(q.x)-40)/120);
+      items.push({mesh:O[n?'flaske':'sedler'],m:M4.trs(p,f.h+(calm?.5:r.t*2.2+q.x),0,0,(1-u*.6)*1.15),cast:dz(q.x)<60});gl(p,(nat?1.25:.95)*k*(1+u),V3.mul(c,(nat?.34:.26)*(1-u)));if(!u)s.flat([f.p[0],f.p[1]+.06,f.p[2]],[Math.cos(f.h),0,Math.sin(f.h)],[-Math.sin(f.h),0,Math.cos(f.h)],1.5,1.2,V3.mul(c,nat?.22:.12),0);}
     // røg, flammer, advarselslys og fyrets stråle i landskabet
     for(const q of this.rm.fx){const d=dz(q.x);if(d<14||d>420)continue;const p=this.at(S,q.x,vrid(S,q.x,q.z)).p;p[1]=q.y;
 this.fxAt(q,p,r.t,d,nat);}
@@ -1992,6 +1997,8 @@ const TAET={tid:.6,haar:.34,trafik:.4,fast:.2,bonus:1.5,max:4,skub:[.6,1]};
 // genveje: en smal sidevej til højre med to baner (3 og 4) og flere forhindringer. kort: hvor meget hurtigere man kommer frem på den. ind og ud er meter, hvor vejene hænger sammen i hver ende.
 // bred: hvor langt landskabet rykkes ud. valg: rivalens chance for at tage den, plus en del efter dygtighed og pres
 const GENV={kort:1.22,ind:75,ud:60,bred:8.8,valg:[.15,.45,.3]};
+// ting på vejen: nitroflasker og kontanter på de farlige steder. hver: meter mellem dem på hovedvejen, vej og gen: hvor stor en del der er nitro, max: flasker pr. løb, kr: del af præmien pr. bundt
+const TING={hver:330,vej:.3,gen:.45,max:3,kr:.04};
 const genvejVed=(S,x)=>(S.gv||[]).find(g=>x>=g.a&&x<g.b);
 // landskabet til højre for vejen rykkes ud, hvor der er en genvej, så der bliver plads
 const vrid=(S,x,z)=>{if(z<5.9||!S.gv)return z;let w=0;for(const g of S.gv){const u=Math.min((x-g.a+60)/45,(g.b+65-x)/45);if(u>0){const t=Math.min(1,u);w=Math.max(w,t*t*(3-2*t));}}return z+w*GENV.bred*Math.min(1,(z-5.9)/.2);};
@@ -2013,7 +2020,8 @@ class RoadRace{
       n++;x+=ref*rnd(1.55,2.35)*(1-.14*hard); }
     // trafikkens egen bane holdes fri der, hvor den kommer kørende
     for(const q of this.tr){const a=q.at-(q.v<0?45:150),b=q.at+(q.v<0?140:40);this.ob=this.ob.filter(o=>o.lane!==q.lane||o.x<a||o.x>b);}
-    if(this.genveje())this.lavGenveje(ref,seen,tall); }
+    if(this.genveje())this.lavGenveje(ref,seen,tall);
+    if(this.o.gv==null||this.o.gv>1)this.lavTing(ref); }
   genveje(){return this.o.gv!==0;}
   // én eller to genveje. Der er fri bane, hvor man drejer fra og kommer ud igen
   lavGenveje(ref,seen,tall){ const S=this.S,n=this.len<1100?0:this.len<1900?1:2;S.gv=[];
@@ -2022,6 +2030,17 @@ class RoadRace{
       let x=g.ind+ref*.75,l=pick([3,4]);while(x<g.ud-ref*.35){for(let j=0;j<4&&!seen(x);j++)x+=10;const k=Math.random(),put=(l,type)=>this.ob.push({x,lane:l,lat:l*LANE,type,...OB[type]});
         if(k<.24){put(3,'bom');put(4,'bom');}else{if(k<.8)l=7-l;put(l,tall());if(k>.86)put(7-l,'bom');}
         x+=ref*rnd(1.05,1.5);} } }
+  // over en bom (så man skal hoppe), lige bag en høj forhindring eller klemt ind ved siden af den på genvejen
+  lavTing(ref){ this.ting=[];let n=0;const K=[];for(const q of this.ob){const gen=q.lane>2,spaerret=(l,a,b)=>this.ob.some(o=>o!==q&&o.lane===l&&o.x+o.hl>a&&o.x-o.hl<b);
+      if(q.lav)K.push({x:q.x,lane:q.lane,h:1,gen});else{const x=q.x+q.hl+ref*.4;if(!spaerret(q.lane,q.x,x+ref*.75)&&!(gen&&!genvejVed(this.S,x+ref*.3)))K.push({x,lane:q.lane,h:0,gen});if(gen&&!spaerret(7-q.lane,q.x-6,q.x+6))K.push({x:q.x,lane:7-q.lane,h:0,gen});}}
+    const tag=(k,nit)=>{if(nit&&n>=TING.max)nit=false;if(nit)n++;this.ting.push({x:k.x,lane:k.lane,lat:k.lane*LANE,h:k.h,type:nit?'nitro':'penge'});},vaelg=(L,m)=>{const T=[];while(L.length&&T.length<m){const k=L.splice(Math.floor(Math.random()*L.length),1)[0];if(!T.some(t=>Math.abs(t.x-k.x)<ref*1.2))T.push(k);}return T;};
+    for(const g of this.S.gv||[])vaelg(K.filter(k=>k.gen&&k.x>g.a&&k.x<g.b),2).forEach((k,i)=>tag(k,Math.random()<TING.gen));
+    for(let x=TING.hver;x<this.len-150;x+=TING.hver)for(const k of vaelg(K.filter(k=>!k.gen&&k.x>=x&&k.x<x+TING.hver*.8),1))tag(k,Math.random()<TING.vej); }
+  // samler op. Rivalen snupper også en flaske, hvis den ligger i deres bane
+  saml(){ const{s,r}=this;for(const q of this.ting||[]){if(q.tag!=null)continue;const naar=(c,n)=>Math.abs(q.x-c.x)<n+.7&&Math.abs(q.lat-c.lat)<1.35&&(q.h?c.y-yAt(this.S,c.x)>.22:c.y-yAt(this.S,c.x)<1.3);
+      if(naar(s,this.nm)){const kr=this.o.kr||0;q.tag=this.t;if(q.type==='nitro'){this.flasker=(this.flasker||0)+1;if(s.nos<TAET.max)s.nos++;this.say(this.st.ev?'+1 boost':'+1 nitro',.9);Snd.tone(660,.09,'sine');Snd.tone(990,.2,'sine');}
+        else{this.penge=(this.penge||0)+kr;this.say(`+${kr.toLocaleString('da-DK')} kr.`,.9);Snd.tone(1175,.07,'triangle');Snd.tone(1568,.18,'triangle');}}
+      else if(q.type==='nitro'&&naar(r,this.nr)){q.tag=this.t;q.riv=1;if(r.nos<TAET.max)r.nos++;} } }
   // flytter en bil hen mod genvejen og ind på den. Bruges af rivalen og af føreren, der finder dagens bedste tid
   modGenvej(c,ok=()=>true){ const g=(this.S.gv||[]).find(g=>c.x>g.a-190&&c.x<g.ind);if(!g||c.lane>1||c.air)return false;const l=c.lane===1?3:c.lane+1;return ok(l)&&this.ahead(c,l,2).t>1.1&&this.move(c,1); }
   // på genvejen kommer man hurtigere frem, og hvor den slutter, føres man tilbage på vejen
@@ -2087,6 +2106,7 @@ class RoadRace{
         q.v+=clamp(go-q.v,-14*dt,6*dt);q.x+=q.v*dt;if(q.hit){q.fall=(q.fall||0)+dt;q.lat+=q.side*dt*5*Math.max(0,1-q.fall);} }
       if(!fin)for(const q of[...this.ob,...this.tr])if(q.on!==false&&!q.hit)this.touch(q);
       for(const q of this.ob)if(q.hit)q.fall+=dt;
+      if(!fin)this.saml();
       if(this.cop)this.updateCop(dt,fin);
       if(!fin&&s.x+this.nm>=this.len){this.finished=true;this.mtime=this.t-this.green;this.say('Mål!',2);}
       if(!fin&&this.rtime!=null&&this.t-this.green>this.rtime+20)this.finished=true;
@@ -2140,7 +2160,7 @@ class RoadRace{
     if(p.catch>=4){this.finished=true;this.busted=true;this.say('Stoppet af politiet',3);}
     if(p.t>30||gap>260){p.state=2;this.say('Du rystede dem af',2);} }
   end(){ if(this.ended)return;this.ended=true;Snd.stop();const ok=!this.busted&&!this.wreck&&this.mtime!=null;
-    this.o.onEnd({win:ok&&(this.rtime==null||this.mtime<this.rtime),busted:this.busted,wreck:this.wreck,time:this.mtime,rtime:this.rtime,hits:this.hits,perfect:this.perfect||0,skift:this.skift||0,puf:this.puf||0,taette:this.taette,spar:this.spar||0,escaped:this.cop&&this.cop.state===2,dmg:{engine:3,tires:this.wear,body:this.body}}); }
+    this.o.onEnd({win:ok&&(this.rtime==null||this.mtime<this.rtime),busted:this.busted,wreck:this.wreck,time:this.mtime,rtime:this.rtime,hits:this.hits,perfect:this.perfect||0,skift:this.skift||0,puf:this.puf||0,taette:this.taette,spar:this.spar||0,penge:this.penge||0,escaped:this.cop&&this.cop.state===2,dmg:{engine:3,tires:this.wear,body:this.body}}); }
   hud(){const s=this.s,p=this.cop;return {v:s.v*3.6,rev:clamp(revs(this.st,s),0,1),gear:this.st.ev?'D':s.g+1,nos:s.nos,fyld:this.fyld,nosOn:s.nosT>0,heat:this.body/70,body:true,zone:this.st.ev||this.auto||s.g>=this.st.n-1?null:[shiftZone(this.o.tired)[0],.99],me:clamp((s.x+this.nm)/this.len,0,1),ri:clamp((this.r.x+this.nr)/this.len,0,1),cop:p&&p.state===1?{x:p.x/this.len,c:p.catch/4,gap:this.s.x-p.x}:null,ev:this.st.ev,time:this.mtime??Math.max(0,this.t-this.green),msg:this.t<this.green?String(Math.ceil(this.green-this.t)):this.msgT>0?this.msg:'',gap:this.r.x+this.nr-s.x-this.nm};}
   draw(W,H){ World.road(this,W,H); }
 }
@@ -2159,7 +2179,7 @@ class Jagt extends RoadRace{
   layout(){ super.layout();const S=this.S,ref=clamp(this.st.top*.72,30,62),d=this.o.d||0,k=this.o.rival.skill;S.rail=this.len+30;this.tr=this.tr.filter(q=>q.at<this.len-260);this.spaer=[];
     for(const p of d<2?[.55]:d<4?[.42,.76]:[.34,.58,.82]){const x=this.len*p,a=x-ref*1.9,b=x+ref*1.7,free=pick([-1,0,1]);this.ob=this.ob.filter(q=>q.x<a||q.x>b);this.tr=this.tr.filter(q=>q.at+(q.v<0?160:60)<a||q.at-(q.v<0?60:160)>b);
       for(const l of[-1,0,1])if(l!==free){const ud=free===0?l*.7:l===0?-free*.35:-free*.95;this.ob.push({x,lane:l,lat:l*LANE+ud,type:'spaer',yaw:(l-free)*.5>0?.62:-.62,...OB.spaer});}
-      if(Math.random()<.25+k*.6)this.ob.push({x:x+9,lane:free,lat:free*LANE,type:'soem',...OB.soem});this.spaer.push({x});} }
+      if(Math.random()<.25+k*.6)this.ob.push({x:x+9,lane:free,lat:free*LANE,type:'soem',...OB.soem});this.spaer.push({x});if(this.ting)this.ting=this.ting.filter(q=>q.x<a||q.x>b);} }
   hurt(q,txt){ if(q.type==='soem')this.wear+=12;super.hurt(q,q.type==='soem'?'Sømmåtte!':q.type==='spaer'?'Ind i spærringen!':txt); }
   updateCop(){}
   genveje(){return false;} // patruljevognene kan ikke finde vej på dem
@@ -2208,7 +2228,7 @@ class Jagt extends RoadRace{
   get togZ(){const left=this.S.rail+5-this.s.x;return this.toget!=null?9-this.toget:9+Math.max(0,left)*.85;}
   get kam(){const a=this.S.rail-14,x=this.s.x,b=a-32;return x<b||this.busted||this.wreck?null:b+32*(1-Math.exp(-(x-b)/32));}
   coast(){return this.mtime!=null&&this.s.x<this.S.rail+70;}
-  end(){ if(this.ended)return;this.ended=true;Snd.stop();this.o.onEnd({win:!this.busted&&!this.wreck&&this.mtime!=null,busted:this.busted,wreck:this.wreck,time:this.mtime,hits:this.hits,perfect:this.perfect||0,skift:this.skift||0,taette:this.taette,ude:this.ude,dmg:{engine:3,tires:this.wear,body:this.body}}); }
+  end(){ if(this.ended)return;this.ended=true;Snd.stop();this.o.onEnd({win:!this.busted&&!this.wreck&&this.mtime!=null,busted:this.busted,wreck:this.wreck,time:this.mtime,hits:this.hits,perfect:this.perfect||0,skift:this.skift||0,taette:this.taette,penge:this.penge||0,ude:this.ude,dmg:{engine:3,tires:this.wear,body:this.body}}); }
   hud(){ const h=super.hud(),c=this.cop;h.ri=null;h.gap=null;h.cop=c?{x:clamp(c.x/this.len,0,1),c:this.fang,gap:this.s.x-c.x}:null;h.jagt={f:this.fang,ude:this.ude};return h; }
 }
 </script><script>
@@ -2217,7 +2237,7 @@ class Jagt extends RoadRace{
 const DAGKEY='nattens-asfalt-dag', OPT=12; // der gemmes en position for hvert 12. tidsskridt, altså ti i sekundet
 // medaljer: [navn, tid i forhold til den bedst mulige kørsel, penge]. Ekko kører præcis på grænsen til sølv
 const MEDALJE=[['Bronze',1.15,1500],['Sølv',1.05,3000],['Guld',1.02,5000]];
-const REFV=3; // skift tallet, når bilernes fart eller banerne ændres, så dagens bedste tid regnes ud igen
+const REFV=4; // skift tallet, når bilernes fart eller banerne ændres, så dagens bedste tid regnes ud igen
 const froe=n=>{let s=(Math.imul(n+11,48271)^0x5bd1e995)>>>0;return()=>{s=s+0x6d2b79f5>>>0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};};
 // kører f med faste tilfældige tal, så den samme bane kan laves igen. stille: uden lyd
 const medFroe=(n,f)=>{const q=Math.random;Math.random=froe(n);try{return f();}finally{Math.random=q;}};
@@ -2230,7 +2250,8 @@ function dagens(nr=dagNr()){const K=Object.keys(MODELS),r=froe(nr),model=K[nr*7%
 class DagRace extends RoadRace{
   constructor(o){ // banens forhindringer trækkes med datoen som startværdi
     medFroe(o.nr+(o.j||0)*7919,()=>super(o));
-    this.S.fro=1+o.nr%9999;this.r.x=-1e6;this.spor=[];this.n=0;this.sg=o.spor||null;this.gh=null;if(this.sg)this.spoeg(); }
+    this.S.fro=1+o.nr%9999;if(this.ting)this.ting=this.ting.filter(q=>q.type==='nitro'); // bilen er til låns, så der er ingen penge at hente
+    this.r.x=-1e6;this.spor=[];this.n=0;this.sg=o.spor||null;this.gh=null;if(this.sg)this.spoeg(); }
   // i stedet for en rival: optag bilen, og flyt spøgelset
   drive(){ this.optag();if(this.sg)this.spoeg(); }
   spoeg(){ const A=this.sg.a,N=A.length/3,u=this.n/OPT/(this.sg.k||1),i=clamp(Math.floor(u),0,N-2),f=u-i,g=j=>A[i*3+j]+(A[i*3+3+j]-A[i*3+j])*(j?Math.min(1,f):f),x=g(0)/10,lat=g(1)/20;
@@ -2313,7 +2334,7 @@ const Styr={
   skift(k){if(k==='lyd'){G0.muted=!G0.muted;Snd.mute(G0.muted);store.set();}else if(k==='koer')Valg.koer=Valg.koer==='swipe'?'knapper':'swipe';else{Valg.vib=!Valg.vib;this.ryst(.6,120);}
     try{localStorage.setItem(VALGKEY,JSON.stringify(Valg));}catch{}if(race)this.felter();const v=dlg.querySelector('.valg');if(v){v.outerHTML=this.raekker();dlg.querySelector(`[data-v="${k}"]`)?.focus();}},
   guide(kun){const N=Pad.navne,L=enhed==='pad'?[['Landevej',`Styrekryds eller pind: skift bane. ${N[5]}: gear. ${N[0]}: hop. ${N[1]}: brems. ${N[2]}: nitro.`],['Duel',`${N[7]}: gas. ${N[0]}: kobling og gear. ${N[2]}: nitro.`],['Menuer',`${N[Pad.ja]}: vælg. ${N[Pad.nej]}: tilbage. ${N[4]} og ${N[5]}: skift side. Højre pind: drej bilen og rul.`]]:enhed==='touch'?[['Landevej',Valg.koer==='swipe'?'Swipe til siden: skift bane. Op: hop. Ned: brems. Tryk: gear.':'Brug knapperne. Swipe virker også.'],['Duel','Hold gas, og tryk på gear. Du kan også holde på venstre side af skærmen og trykke på højre.']]:[['Landevej','← →: skift bane. Mellemrum: gear. ↑: hop. ↓: brems. N: nitro.'],['Duel','→: gas. Mellemrum: kobling og gear. N: nitro.'],['Pause','Esc eller P.']];
-    L[0][1]+=' Lig tæt bag en bil for at få fart. Skift bane i sidste øjeblik for at fylde nitro på. Hold til højre ved de gule pile for at tage en genvej.';
+    L[0][1]+=' Lig tæt bag en bil for at få fart. Skift bane i sidste øjeblik for at fylde nitro på. Hold til højre ved de gule pile for at tage en genvej. Blå flasker giver nitro, og grønne sedler giver penge.';
     return L.filter(q=>!kun||q[0]===kun).map(([a,b])=>`<p class="dim"><strong>${a}.</strong> ${b}</p>`).join('');},
   valg(){if(dlg.open)return;ask('Valg',this.raekker()+this.guide(),[['Luk',null,'go'],...(!race?[['Flyt dit spil',()=>Flyt.menu()]]:[]),...(App.kan()&&!race?[['Installér som app',()=>App.hent()]]:[]),...(G0&&!race?[['Kør prøveturen',()=>{const s=screen;proevetur(()=>show(s));}]]:[])]);},
 
@@ -2454,7 +2475,7 @@ function lisValg(){if(!G0.ny||G0.cars.length)return -1;let b=-1,br=0;G0.market.f
 function lisRaad(D,x){if(!G0.ny||x.win||x.opgav)return'';return x.foul?'Vent på den grønne lampe. Det er gratis at vente.':x.blown?'Motoren bliver for varm, når viseren står i det røde. Skift før.':(x.hits||0)>1?'Kig længere frem, og skift bane i god tid. Et sammenstød koster mere end en omvej.':x.react>.6?'Du sov lidt ved starten. Hav fingeren klar, når lamperne tæller.':(D.mode==='drag'?(x.perfect||0)<2:x.skift&&x.perfect<x.skift/2)?'Skift, når viseren er i det gule felt. Det er der, tiden ligger.':'Du kørte fint, men den anden bil var hurtigere. Kig forbi værkstedet.';}
 </script><script>
 // Udfordr en ven: hele løbet (bane, bil, vejr og spøgelse) ligger i selve linket efter #u=. Der er ingen server
-const UDFKEY='nattens-asfalt-udf', UDFHJEM='https://lokkegaard.github.io/nattens-asfalt/', UDFV=2; // UDFV: skift tallet, hvis formatet ændres. Links fra version 1 har ingen genveje, men kan stadig køres
+const UDFKEY='nattens-asfalt-udf', UDFHJEM='https://lokkegaard.github.io/nattens-asfalt/', UDFV=2; // UDFV: skift tallet, hvis formatet ændres. Links fra version 1 har ingen genveje, men kan stadig køres. gv: 0 uden genveje, 1 med genveje, 2 også med ting på vejen
 const UDELE=['motor','turbo','daek','vaegt','gear','nitro'], XPTRIN=[0,3,9,18,30];
 
 /* ---------- Pakning: en lille aritmetisk koder, der lærer undervejs. Et løb på et minut fylder få hundrede tegn ---------- */
@@ -2490,7 +2511,7 @@ const navnRen=s=>String(s||'').replace(/[^\p{L}\p{N} .'-]/gu,'').replace(/\s+/g,
 
 /* ---------- Løbene ---------- */
 const udfBil=U=>Object.assign(newCar(U.model,{color:U.color,up:U.up,engine:U.engine,tires:U.tires,bodyc:U.bodyc}),{gearing:U.gearing/10,xp:XPTRIN[U.rut]});
-const udfO=(U,x={})=>{const me=udfBil(U);return{nr:U.nr,me,rival:{name:U.navn,car:me,skill:(U.skill??620)/1000},wet:!!U.wet,night:!!U.night,heat:0,tired:U.tired,km:U.km/100,gv:U.gv?1:0,d:U.d,spor:{a:U.a,ms:U.ms},onEnd(){},...x};};
+const udfO=(U,x={})=>{const me=udfBil(U);return{nr:U.nr,me,rival:{name:U.navn,car:me,skill:(U.skill??620)/1000},wet:!!U.wet,night:!!U.night,heat:0,tired:U.tired,km:U.km/100,gv:U.gv,d:U.d,spor:{a:U.a,ms:U.ms},onEnd(){},...x};};
 const baneTjek=r=>[Math.round(r.S.finish+r.ob.reduce((a,q)=>a+q.x,0)/50+r.tr.reduce((a,q)=>a+q.at,0)/50),r.ob.length*40+r.tr.length];
 const udfTjek=U=>stille(()=>baneTjek(new DagRace(udfO(U,{spor:null}))));
 // duel mod et spor. Spøgelset kører fra grønt lys, uanset hvornår du selv kommer af sted
@@ -2505,7 +2526,7 @@ class UdfDuel extends DragRace{
 const UDF={get(){let g=null;try{g=JSON.parse(localStorage.getItem(UDFKEY));}catch{}return{navn:'',L:[],...g};},set(g){try{localStorage.setItem(UDFKEY,JSON.stringify(g));}catch{}}};
 // laver en udfordring af et løb, der lige er kørt. o er løbets opsætning, bil er bilen, som den var ved start
 function udfFra(r,bil,ms){const o=r.o,drag=r instanceof DragRace,U={drag:drag?1:0,navn:'',model:bil.model,color:bil.color,up:Object.fromEntries(UDELE.map(k=>[k,bil.up[k]||0])),gearing:Math.round((bil.gearing||0)*10),engine:Math.round(bil.engine),tires:Math.round(bil.tires),bodyc:Math.round(bil.bodyc),rut:rutine(bil),d:o.d||0,wet:o.wet?1:0,tired:o.tired||0,ms:Math.round(ms*1000),a:r.spor,N:r.spor.length/(drag?1:3)};
-  if(!drag){Object.assign(U,{nr:o.nr+(o.j||0)*7919,km:Math.round(o.km*100),night:o.night?1:0,skill:Math.round(o.rival.skill*1000),gv:o.gv===0?0:1});[U.tjek,U.antal]=baneTjek(r);}return U;}
+  if(!drag){Object.assign(U,{nr:o.nr+(o.j||0)*7919,km:Math.round(o.km*100),night:o.night?1:0,skill:Math.round(o.rival.skill*1000),gv:o.gv??2});[U.tjek,U.antal]=baneTjek(r);}return U;}
 // kan løbet, der lige er slut, sendes videre?
 const udfKan=x=>!!(race&&race.o.snap&&race.spor&&race.mtime!=null&&!x.foul&&!x.opgav);
 const udfSted=()=>/^https?:$/.test(location.protocol)&&!/^(localhost|127\.|\[)/.test(location.hostname)?location.origin+location.pathname:UDFHJEM;
@@ -2711,7 +2732,7 @@ const ACT={
     ask(D.mode==='jagt'?'Politijagt':D.name,`<p class="${rv||hist(D)?'say':''}">${rv||hist(D)?replik(D):KIND[D.kind][1]}</p>${histLinje(D)}<p>${D.mode==='drag'?'402 meter lige ud. Hold omdrejningerne i det gule felt, slip koblingen på grønt, og skift gear i det gule felt.':D.mode==='jagt'?`${String(D.km).replace('.',',')} kilometer til jernbanen. Når du over, spærrer toget vejen for dem. Ligger de tæt på, fyldes den blå måler. Er den fuld, er du taget.</p><p>De kan ikke se forbi din bil. Skift bane i sidste øjeblik, så kører de ind i det, du undgik. Du kan også skubbe dem væk. Hver vogn, du slipper af med, giver 10 % ekstra. Hold øje med vejspærringer, og hop over sømmåtterne.`:D.mode==='road'?`${String(D.km).replace('.',',')} kilometer landevej, set bagfra bilen. Bilen giver selv gas, men gearet skifter du selv op med mellemrum eller et tryk. Gør det, når viseren er i det gule felt. Ned skifter den selv. Skift mellem de tre baner med pil til siden eller et swipe. Hop over de stribede bomme med pil op, og brems med pil ned. Modkørende kommer i venstre bane.`:'Først 402 meter, derefter landevejen. Taber du ét løb, er natten slut.'}</p><p>Din bil ${tagK(form(c))} mod ${tagK(D.r)}. ${oddsTag(c,D.r,D.skill)}</p>${mindeTekst(D)?`<p>${mindeTekst(D)}</p>`:''}<p class="dim">${D.mode==='jagt'?`Går det galt, koster det ${kr(D.fee)} Bliver du taget, får du også en bøde.`:D.fee?`Taber du, koster det ${kr(D.fee)}`:`Taber du, dækker ${LIS} din indsats.`}${wet?' Vejen er våd.':''}${isNight(D)?' Landevejen er mørk. Gule lygter kan du hoppe over, røde skal du uden om.':''}${tired()?` Du er træt (${tired()} af 3).`:''}${rv&&canPink(rv,c)?' Kører I om bilerne, får vinderen begge. Det kan du kun gøre én gang i hvert distrikt.':''}</p>`,b);},
 };
 function startRace(D,pink,leg=0){
-  const c=my(),mode=D.mode==='both'?(leg?'road':'drag'):D.mode,o={me:c,rival:{name:D.name,car:full(D),skill:Math.round(D.skill*1000)/1000,nag:D.nag},wet:D.wet??G0.wet,heat:Math.max(G0.heat,D.heat||0),tired:tired(),km:D.km,night:isNight(D),d:D.d,onEnd:x=>raceEnd(D,pink,leg,mode,x),snap:mode==='jagt'?null:{...c,up:{...c.up}},nr:Math.floor(Math.random()*1e7)};
+  const c=my(),mode=D.mode==='both'?(leg?'road':'drag'):D.mode,o={me:c,rival:{name:D.name,car:full(D),skill:Math.round(D.skill*1000)/1000,nag:D.nag},kr:Math.max(100,Math.round((D.prize||0)*TING.kr/50)*50),wet:D.wet??G0.wet,heat:Math.max(G0.heat,D.heat||0),tired:tired(),km:D.km,night:isNight(D),d:D.d,onEnd:x=>raceEnd(D,pink,leg,mode,x),snap:mode==='jagt'?null:{...c,up:{...c.up}},nr:Math.floor(Math.random()*1e7)};
   Snd.init();visLoeb(mode==='drag'?new DragRace(o):mode==='jagt'?new Jagt(o):medFroe(o.nr,()=>new RoadRace(o)),mode,c);
 }
 function visLoeb(r,mode,c){
@@ -2727,8 +2748,10 @@ function raceEnd(D,pink,leg,mode,x){
   else if(x.skift)L.push(`${x.perfect===x.skift?'Alle':x.perfect||'Ingen'} af dine ${x.skift} gearskift ${x.perfect===1?'var':'var'} perfekte.`);
   if(x.taette)L.push(x.taette===1?'Du slap forbi noget i sidste øjeblik én gang.':`Du slap forbi noget i sidste øjeblik ${x.taette} gange.`);
   if(x.spar>.3)L.push(`Genvejene sparede dig ${x.spar.toFixed(1).replace('.',',')} sekunder.`);
+  if(x.penge)L.push(x.time!=null&&!x.busted&&!x.wreck?`Du samlede ${kr(x.penge).replace(/\.$/,'')} op på vejen.`:`De ${kr(x.penge).replace(/\.$/,'')}, du samlede op, nåede ikke med hjem.`);
   if(x.dmg.body>1)L.push(`Karrosseriet tog ${Math.round(x.dmg.body)} % skade.`);
   if(x.win&&D.mode==='both'&&!leg){store.set();return ask('Første løb er dit',`<p>${L.join(' ')}</p><p>Nu venter landevejen.</p>`,[['Kør videre',()=>startRace(D,pink,1),'go']]);}
+  if(x.penge&&x.time!=null&&!x.busted&&!x.wreck)G0.money+=x.penge;
   const ven=udfKan(x)?udfFra(race,race.o.snap,race.mtime):null,s=settle(D,x,pink),rd=lisRaad(D,x),html=`<p>${L.join(' ')}</p>`+s.lines.map(l=>`<p>${l}</p>`).join('')+(rd?`<p class="raad"><strong>${LIS}:</strong> ${rd}</p>`:'');store.set();
   if(s.first&&D.id==='vesper'){G0.vesper++;store.set();return ask(season()>1?`Sæson ${season()} er din`:'Byen er din',html+`<p>Vesper blinker én gang med lygterne og kører ud af byen. Du har brugt ${G0.day-1} nætter og vundet ${G0.wins} løb. Når du er klar, kan du starte en ny og hårdere sæson på træffet.</p>`,[['Tilbage til garagen',()=>show('garage'),'go']]);}
   if(D.boss&&x.win)tab=null;

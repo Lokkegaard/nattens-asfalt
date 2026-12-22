@@ -12,7 +12,7 @@ class Jagt extends RoadRace{
   layout(){ super.layout();const S=this.S,ref=clamp(this.st.top*.72,30,62),d=this.o.d||0,k=this.o.rival.skill;S.rail=this.len+30;this.tr=this.tr.filter(q=>q.at<this.len-260);this.spaer=[];
     for(const p of d<2?[.55]:d<4?[.42,.76]:[.34,.58,.82]){const x=this.len*p,a=x-ref*1.9,b=x+ref*1.7,free=pick([-1,0,1]);this.ob=this.ob.filter(q=>q.x<a||q.x>b);this.tr=this.tr.filter(q=>q.at+(q.v<0?160:60)<a||q.at-(q.v<0?60:160)>b);
       for(const l of[-1,0,1])if(l!==free){const ud=free===0?l*.7:l===0?-free*.35:-free*.95;this.ob.push({x,lane:l,lat:l*LANE+ud,type:'spaer',yaw:(l-free)*.5>0?.62:-.62,...OB.spaer});}
-      if(Math.random()<.25+k*.6)this.ob.push({x:x+9,lane:free,lat:free*LANE,type:'soem',...OB.soem});this.spaer.push({x});} }
+      if(Math.random()<.25+k*.6)this.ob.push({x:x+9,lane:free,lat:free*LANE,type:'soem',...OB.soem});this.spaer.push({x});if(this.ting)this.ting=this.ting.filter(q=>q.x<a||q.x>b);} }
   hurt(q,txt){ if(q.type==='soem')this.wear+=12;super.hurt(q,q.type==='soem'?'Sømmåtte!':q.type==='spaer'?'Ind i spærringen!':txt); }
   updateCop(){}
   genveje(){return false;} // patruljevognene kan ikke finde vej på dem
@@ -61,6 +61,6 @@ class Jagt extends RoadRace{
   get togZ(){const left=this.S.rail+5-this.s.x;return this.toget!=null?9-this.toget:9+Math.max(0,left)*.85;}
   get kam(){const a=this.S.rail-14,x=this.s.x,b=a-32;return x<b||this.busted||this.wreck?null:b+32*(1-Math.exp(-(x-b)/32));}
   coast(){return this.mtime!=null&&this.s.x<this.S.rail+70;}
-  end(){ if(this.ended)return;this.ended=true;Snd.stop();this.o.onEnd({win:!this.busted&&!this.wreck&&this.mtime!=null,busted:this.busted,wreck:this.wreck,time:this.mtime,hits:this.hits,perfect:this.perfect||0,skift:this.skift||0,taette:this.taette,ude:this.ude,dmg:{engine:3,tires:this.wear,body:this.body}}); }
+  end(){ if(this.ended)return;this.ended=true;Snd.stop();this.o.onEnd({win:!this.busted&&!this.wreck&&this.mtime!=null,busted:this.busted,wreck:this.wreck,time:this.mtime,hits:this.hits,perfect:this.perfect||0,skift:this.skift||0,taette:this.taette,penge:this.penge||0,ude:this.ude,dmg:{engine:3,tires:this.wear,body:this.body}}); }
   hud(){ const h=super.hud(),c=this.cop;h.ri=null;h.gap=null;h.cop=c?{x:clamp(c.x/this.len,0,1),c:this.fang,gap:this.s.x-c.x}:null;h.jagt={f:this.fang,ude:this.ude};return h; }
 }
