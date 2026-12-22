@@ -20,6 +20,7 @@ const ENG={
   // boksermotor med ulige lange manifoldrør: trykkene kommer parvis skævt
   sti:   {f:[[0,1],[.205,.58],[.5,.94],[.715,.52]],red:6900,w:.60,rasp:.20,lump:.10,drive:1.8,res:[[88,1.2,10],[230,1.6,7],[760,2,3]],lp:2100,v:.224,turbo:{g:.7,f:5600,lag:.38,blow:'pust'}},
   // tre cylindre
+  arona: {f:even(3,[1,.94,.98]),red:6500,w:.54,rasp:.12,lump:.05,drive:1.3,res:[[150,1.4,7],[420,2,6],[1200,2,1]],lp:2200,v:.262,turbo:{g:.4,f:7000,lag:.30,blow:'pust'}},
   yaris: {f:even(3,[1,.90,.96]),red:7000,w:.46,rasp:.26,lump:.05,drive:1.9,res:[[165,1.5,8],[560,2,7],[1450,2,4]],lp:2900,v:.255,turbo:{g:.7,f:7600,lag:.22,blow:'pust'},pop:1},
   // rækkeseksere
   e36:   {f:even(6,[1,.96,.99]),red:6700,w:.62,rasp:.10,lump:.02,drive:1.2,res:[[200,1.4,5],[480,2,6],[1300,2,4]],lp:2700,v:.217},
@@ -35,6 +36,8 @@ const ENG={
   f40:   {f:even(8,[1,.80]),red:7750,w:.46,rasp:.34,lump:.05,drive:2.6,res:[[160,1.3,6],[740,2.2,9],[2000,2.4,7]],lp:3900,v:.165,turbo:{g:1,f:5900,lag:.60,blow:'pust'},pop:4},
   // elbiler
   id3:   {ev:[[1,.50],[2,.10],[6,.05]],lo:90,hi:1150,up:1,lp:3500,hiss:700,ve:.081},
+  id4:   {ev:[[1,.46],[1.5,.14],[5,.05]],lo:80,hi:1020,up:1,lp:3000,hiss:800,ve:.083},
+  mache: {ev:[[.5,.34,'triangle'],[1,.34],[1.51,.18],[4,.06]],lo:110,hi:1350,up:.9,lp:4200,hiss:900,ve:.095},
   tm3:   {ev:[[1,.30],[2.02,.34],[4,.16],[9.03,.07]],lo:150,hi:1900,up:.8,lp:9000,hiss:1600,ve:.083},
   taycan:{ev:[[.25,.50,'triangle'],[.378,.34,'triangle'],[.5,.30,'sawtooth'],[1,.22],[3.01,.08]],lo:170,hi:1250,up:.9,lp:3200,hiss:500,ve:.178},
   // Ioniq 5 N spiller benzinmotor i højttalerne og lader som om, den skifter gear

@@ -33,7 +33,7 @@ De fleste landevejsløb køres i mørke, resten ved solopgang. Kortet på træff
 - Hver nat kører du ét løb eller tager en vagt. Nattens løb skifter: opvarmning, klasseløb med loft, veteranløb, regnløb, politinat, politijagt og storløb. Er du mindst 40 % eftersøgt, er der altid en politijagt. Slipper du væk, falder tallet, og hver vogn, du slipper af med, giver 10 % ekstra
 - En nattevagt giver penge, men koster 6 i respekt og gør dig træt (højst 3). Træthed gør det gule felt smallere, får øjnene til at falde i, gør styringen på landevejen langsommere og sænker lønnen på næste vagt. Ved 3 kan du ikke tage flere. Et løb fjerner én træthed, `Sov ud` fjerner dem alle, men koster en nat
 - Løb giver penge og respekt. Ved 100 i respekt vil distriktets leder køre mod dig, og en sejr åbner næste distrikt og næste trin i værkstedet
-- 25 biler fra årgang 1967 til 2024
+- 28 biler fra årgang 1967 til 2024
 - 6 distrikter, 28 rivaler. Efter Vesper kan du starte en ny og hårdere sæson med dine egne biler
 - Klassetallet viser, hvor hurtig en bil er i god stand. Slid trækker ned
 
@@ -89,7 +89,7 @@ De fleste landevejsløb køres i mørke, resten ved solopgang. Kortet på træff
 - Synlig tuning: `mesh.kit` i `js/cars.js` bygger delene, `wheelMesh` laver fælgene, og `ser` i `PARTS` i `js/data.js` er teksterne
 - `js/faces.js`: for- og bagende på hver bil (lygter, grill, kofangere), målt op på fotos forfra og bagfra og lagt ud på karrosseriet. Forklaret øverst i filen
 - `js/gl.js`: grafikmotoren (WebGL2)
-- `js/tegninger.js`: alle 25 biler tegnet af Gemini til spillet, set fra siden og bagfra, og forfra (omkring 4,8 MB). Lakken skal være præcis #FF00B6 i tegningerne; er den rødere, bliver bilen for mørk og får røde streger, når den males om. Bilerne er kort i en 3D-verden: et kort vender altid den tegnede side, der ligger nærmest, mod kameraet, og hældning, hop og spin sker i skærmens plan. Drejes bilen i garagen, vendes den som et kort mellem siderne, forfra og bagfra. Lys, nitro og røg tager deres plads fra tegningen: lygterne, udstødningsrørene og baghjulet er målt op i billederne (`TEGN.punkt` i `js/cars.js`). Elbilerne har ingen rør og får en blå gløde under bunden i stedet for flammer
+- `js/tegninger.js`: alle 28 biler tegnet af Gemini til spillet, set fra siden og bagfra, og forfra (omkring 5,5 MB). Lakken skal være præcis #FF00B6 i tegningerne; er den rødere, bliver bilen for mørk og får røde streger, når den males om. Bilerne er kort i en 3D-verden: et kort vender altid den tegnede side, der ligger nærmest, mod kameraet, og hældning, hop og spin sker i skærmens plan. Drejes bilen i garagen, vendes den som et kort mellem siderne, forfra og bagfra. Lys, nitro og røg tager deres plads fra tegningen: lygterne, udstødningsrørene og baghjulet er målt op i billederne (`TEGN.punkt` i `js/cars.js`). Elbilerne har ingen rør og får en blå gløde under bunden i stedet for flammer
 - `js/atlas.js`: pixel-sprites tegnet i kode (folk, træer, buske, blomster)
 - `js/world.js`: garage, havn set fra siden og landevej set bagfra som pixel-diorama, plus kamera og lys (`dof` styrer uskarpheden)
 - `js/land.js`: landevejens landskaber. `LAND` bestemmer, hvilke strækninger hvert distrikt har, og himlens farver. `ZONE` bygger strækningerne. `STRIP` er dragbanerne i distrikt 1-5 (havnen ligger i `quay` i `js/world.js`)

@@ -27,6 +27,9 @@ const MODELS = {
   c8:    {name:'Chevrolet Corvette C8', year:2021, hk:495, mass:1530, grip:1.10,top:87, gears:8, drv:.70, price:380000},
   ioniq: {name:'Hyundai Ioniq 5 N',     year:2024, hk:650, mass:2200, grip:1.05,top:72, gears:1, drv:1.0, price:470000, ev:true},
   taycan:{name:'Porsche Taycan Turbo S',year:2022, hk:761, mass:2295, grip:1.15,top:72, gears:1, drv:1.0, price:600000, ev:true},
+  arona: {name:'Seat Arona',            year:2022, hk:110, mass:1210, grip:.86, top:53, gears:6, drv:.61, price:17000},
+  id4:   {name:'VW ID.4',               year:2022, hk:204, mass:2050, grip:.92, top:45, gears:1, drv:.60, price:39000, ev:true},
+  mache: {name:'Ford Mustang Mach-E',   year:2022, hk:351, mass:2180, grip:.97, top:50, gears:1, drv:1.0, price:145000, ev:true},
 };
 // årgangen vises foran navnet overalt: ’23 Tesla Model 3 Performance
 for (const m of Object.values(MODELS)) m.name = `’${String(m.year).slice(2)} ${m.name}`;

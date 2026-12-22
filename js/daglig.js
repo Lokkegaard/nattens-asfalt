@@ -3,14 +3,15 @@
 const DAGKEY='nattens-asfalt-dag', OPT=12; // der gemmes en position for hvert 12. tidsskridt, altså ti i sekundet
 // medaljer: [navn, tid i forhold til den bedst mulige kørsel, penge]. Ekko kører præcis på grænsen til sølv
 const MEDALJE=[['Bronze',1.15,1500],['Sølv',1.05,3000],['Guld',1.02,5000]];
-const REFV=4; // skift tallet, når bilernes fart eller banerne ændres, så dagens bedste tid regnes ud igen
+const REFV=5; // skift tallet, når bilernes fart eller banerne ændres, så dagens bedste tid regnes ud igen
 const froe=n=>{let s=(Math.imul(n+11,48271)^0x5bd1e995)>>>0;return()=>{s=s+0x6d2b79f5>>>0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};};
 // kører f med faste tilfældige tal, så den samme bane kan laves igen. stille: uden lyd
 const medFroe=(n,f)=>{const q=Math.random;Math.random=froe(n);try{return f();}finally{Math.random=q;}};
 function stille(f){const L={};for(const k of['hit','tone','set','stop','engine'])if(Snd[k]){L[k]=Snd[k];Snd[k]=()=>{};}try{return f();}finally{Object.assign(Snd,L);}}
 let dagNr=()=>{const d=new Date();return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);};
 const dagNavn=nr=>new Date(nr*864e5).toLocaleDateString('da-DK',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'});
-function dagens(nr=dagNr()){const K=Object.keys(MODELS),r=froe(nr),model=K[nr*7%K.length],c=Object.keys(COLORS);r();
+// trin: et primtal, der ikke går op i antallet af biler, så alle biler kommer på tur
+function dagens(nr=dagNr()){const K=Object.keys(MODELS),r=froe(nr),trin=[7,11,13].find(p=>K.length%p),model=K[nr*trin%K.length],c=Object.keys(COLORS);r();
   return {kind:'dag',nr,d:nr*5%6,km:2.5,wet:r()<.25,night:r()<.6,name:'Ekko',mode:'road',car:{model,color:model==='f40'?'Signalrød':c[Math.floor(r()*c.length)],up:{nitro:2}}};}
 
 class DagRace extends RoadRace{

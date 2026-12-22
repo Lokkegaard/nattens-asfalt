@@ -47,7 +47,7 @@ class RoadRace{
       else if(k<.62){const f=clamp(free+pick([-1,1]),-1,1);free=f;for(const l of L)if(l!==f)put(l,Math.random()<.22?'bom':tall());}
       else if(k<.78){for(const l of L)put(l,'bom');}
       else if(k<.78+.14*hard){const f=pick(L);for(const l of L)put(l,l===f?'bom':tall());}
-      else{const lane=Math.random()<.55?-1:pick([0,1]),c={model:pick(['p205','v240','e36','golf','id3','mini','amazon']),up:{},bodyc:90,paint:pick(['#87908e','#5c6b70','#8d4f3c','#3f5b6b','#b5ad98'])};this.tr.push({x:0,at:x,lane,lat:lane*LANE,v:lane<0?-rnd(9,13):rnd(11,16),on:false,car:c,hl:2.1,top:1.35,dmg:12});}
+      else{const lane=Math.random()<.55?-1:pick([0,1]),c={model:pick(['p205','v240','e36','golf','id3','mini','amazon','arona','id4']),up:{},bodyc:90,paint:pick(['#87908e','#5c6b70','#8d4f3c','#3f5b6b','#b5ad98'])};this.tr.push({x:0,at:x,lane,lat:lane*LANE,v:lane<0?-rnd(9,13):rnd(11,16),on:false,car:c,hl:2.1,top:1.35,dmg:12});}
       n++;x+=ref*rnd(1.55,2.35)*(1-.14*hard); }
     // trafikkens egen bane holdes fri der, hvor den kommer kørende
     for(const q of this.tr){const a=q.at-(q.v<0?45:150),b=q.at+(q.v<0?140:40);this.ob=this.ob.filter(o=>o.lane!==q.lane||o.x<a||o.x>b);}
